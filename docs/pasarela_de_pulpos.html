@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pasarela de Pulpos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 24px 16px; color: #fff5db;
+      background: #101e36; font-family: system-ui, sans-serif;
+    }
+    main { width: min(100%, 816px); margin: auto; }
+    header { text-align: center; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.7rem); line-height: 1; }
+    p { margin: 8px 0; }
+    .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .score { display: grid; gap: 2px; }
+    .score:last-child { text-align: right; }
+    #blue-name { color: #81eafa; }
+    #pink-name { color: #ffabdd; }
+    #round { background: #263a56; padding: 6px 10px; text-align: center; }
+    canvas {
+      display: block; width: 100%; height: auto; image-rendering: pixelated;
+      border: 4px solid #436784; box-shadow: 0 5px #090f21;
+    }
+    .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; }
+    #status { flex: 1 1 220px; }
+    button {
+      border: 0; padding: 10px 16px; background: #ffe191; color: #132541;
+      font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 4px #997245;
+    }
+    button:focus-visible { outline: 3px solid #81eafa; outline-offset: 4px; }
+    button[hidden] { display: none; }
+    small { display: block; color: #d2e1f4; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Pasarela de Pulpos</h1>
+      <p>Cruzá la pasarela y pintá la figura de tu color.</p>
+    </header>
+    <div class="scoreboard">
+      <div class="score"><strong id="blue-name">Tito · WASD</strong><span id="blue-score"></span></div>
+      <strong id="round"></strong>
+      <div class="score"><strong id="pink-name">Tita · Flechas</strong><span id="pink-score"></span></div>
+    </div>
+    <canvas id="board" width="612" height="324" role="img" aria-label="Pasarela submarina con rocas y una figura para Tito y Tita"></canvas>
+    <div class="controls">
+      <p id="status" role="status"></p>
+      <button id="next" type="button" hidden>Siguiente ronda</button>
+    </div>
+    <small>Gana quien se lleve dos rondas. Si se chocan, intercambian tinta durante tres segundos.</small>
+  </main>
+  <script>
+    'use strict';
+
+    const columns = 17;
+    const rows = 9;
+    const tile = 36;
+    const figures = [
+      { name: 'Estrella', cells: ['..#..', '..#..', '#####', '.###.', '.#.#.'] },
+      { name: 'Pez', cells: ['.##..', '####.', '#####', '####.', '.##..'] },
+      { name: 'Corona', cells: ['#.#.#', '#####', '#####', '.###.', '.###.'] }
+    ];
+    const players = [
+      { name: 'Tito', color: '#81eafa', shadow: '#257b9f', start: 0, targetX: 11,
+        artwork: 'assets/tito-reference.png', keys: {
+        KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0]
+      } },
+      { name: 'Tita', color: '#ffabdd', shadow: '#9c4287', start: 16, targetX: 1,
+        artwork: 'assets/tita-cajon.png', keys: {
+        ArrowUp: [0, -1], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowRight: [1, 0]
+      } }
+    ];
+    // Both halves share a two-lane passage through the reef.
+    const terrain = [
+      '.......###.......',
+      '...#...###...#...',
+      '......#####......',
+      '.......###.......',
+      '.................',
+      '.................',
+      '.......###.......',
+      '......#####......',
+      '.......###.......'
+    ];
+    const board = document.querySelector('#board').getContext('2d');
+    const roundLabel = document.querySelector('#round');
+    const status = document.querySelector('#status');
+    const next = document.querySelector('#next');
+    const scoreLabels = ['#blue-score', '#pink-score'].map(id => document.querySelector(id));
+    const held = new Set();
+    const paint = new Map();
+    let figureIndex = 0;
+    let roundNumber = 1;
+    let swappedUntil = 0;
+    let touching = false;
+    let roundOver = false;
+    let matchOver = false;
+
+    const cell = (x, y) => y * columns + x;
+    const ink = (player, now) => players[now < swappedUntil ? 1 - player : player];
+
+    function startRound() {
+      const figure = figures[figureIndex];
+      roundOver = false;
+      swappedUntil = 0;
+      touching = false;
+      paint.clear();
+      held.clear();
+      players.forEach(player => {
+        player.x = player.start;
+        player.y = 4;
+        player.readyAt = 0;
+        player.target = new Set();
+        figure.cells.forEach((line, y) => {
+          [...line].forEach((mark, x) => {
+            if (mark === '#') player.target.add(cell(player.targetX + x, y + 2));
+          });
+        });
+      });
+      roundLabel.textContent = 'Ronda ' + roundNumber + ' · ' + figure.name;
+      next.hidden = true;
+      status.textContent = '¡La figura de tu color está del otro lado!';
+      draw(performance.now());
+    }
+
+    function startMatch() {
+      figureIndex = 0;
+      roundNumber = 1;
+      matchOver = false;
+      players.forEach(player => { player.wins = 0; });
+      startRound();
+    }
+
+    function square(color, x, y, width, height) {
+      board.fillStyle = color;
+      board.fillRect(x, y, width, height);
+    }
+
+    function drawRock(x, y) {
+      square('#1a193c', x + 3, y + 7, 30, 26);
+      square('#5b507d', x + 6, y + 8, 24, 20);
+      square('#8b7aa8', x + 10, y + 6, 14, 5);
+      square('#8b7aa8', x + 6, y + 12, 6, 9);
+      square('#393354', x + 18, y + 17, 6, 4);
+      square('#393354', x + 24, y + 21, 6, 4);
+    }
+
+    function draw(now) {
+      const swapped = now < swappedUntil;
+      for (let y = 0; y < rows; y += 1) {
+        for (let x = 0; x < columns; x += 1) {
+          const px = x * tile;
+          const py = y * tile;
+          const key = cell(x, y);
+          const target = players.find(player => player.target.has(key));
+          const painted = paint.get(key);
+          const center = x >= 6 && x <= 10 && (y === 4 || y === 5);
+          square('#112947', px, py, tile, tile);
+          square(center ? '#3a4568' : '#1c3a59', px + 1, py + 1, tile - 2, tile - 2);
+          if (terrain[y][x] === '#') {
+            drawRock(px, py);
+            continue;
+          }
+          if (target) {
+            square(target.color, px + 2, py + 2, tile - 4, tile - 4);
+            square('#224462', px + 4, py + 4, tile - 8, tile - 8);
+          }
+          if (painted) {
+            square(painted.shadow, px + 5, py + 5, tile - 10, tile - 10);
+            for (const [dx, dy] of [[10, 14], [16, 9], [22, 14], [16, 21]]) {
+              square(painted.color, px + dx, py + dy, 5, 6);
+            }
+          }
+        }
+      }
+      players.forEach((player, index) => {
+        const currentInk = ink(index, now);
+        const px = player.x * tile;
+        const py = player.y * tile;
+        square(player.shadow, px + 5, py + 27, 26, 7);
+        square(player.color, px + 9, py + 29, 18, 3);
+        const image = player.image;
+        if (image.naturalWidth) {
+          const width = Math.round(30 * image.naturalWidth / image.naturalHeight);
+          board.drawImage(image, px + Math.floor((tile - width) / 2), py + 1, width, 30);
+        }
+        square(currentInk.color, px + 12, py + 33, 12, 2);
+        const count = [...player.target].filter(key => paint.get(key) === player).length;
+        scoreLabels[index].textContent = count + '/' + player.target.size + ' huellas · ' + player.wins +
+          (player.wins === 1 ? ' ronda' : ' rondas');
+      });
+      if (swapped) square('#ffe191', 6 * tile, 6 * tile, 5 * tile * (swappedUntil - now) / 3000, 2);
+    }
+
+    function finishRound(winners, now) {
+      roundOver = true;
+      held.clear();
+      if (winners.length === 2) {
+        status.textContent = '¡Empate! Repetimos la figura.';
+        next.textContent = 'Repetir ronda';
+      } else {
+        const winner = winners[0];
+        winner.wins += 1;
+        matchOver = winner.wins === 2;
+        status.textContent = matchOver ? '¡' + winner.name + ' gana la pasarela!' : '¡' + winner.name + ' gana la ronda!';
+        next.textContent = matchOver ? 'Revancha' : 'Siguiente ronda';
+        if (!matchOver) {
+          figureIndex += 1;
+          roundNumber += 1;
+        }
+      }
+      next.hidden = false;
+      next.focus();
+      draw(now);
+    }
+
+    function step(now) {
+      if (roundOver) return;
+      const moves = players.map(player => {
+        const key = [...held].reverse().find(code => player.keys[code]);
+        const [dx, dy] = key && now >= player.readyAt ? player.keys[key] : [0, 0];
+        const x = Math.max(0, Math.min(columns - 1, player.x + dx));
+        const y = Math.max(0, Math.min(rows - 1, player.y + dy));
+        if (terrain[y][x] === '#') return { x: player.x, y: player.y, moved: false };
+        return { x, y, moved: x !== player.x || y !== player.y };
+      });
+      const [blue, pink] = moves;
+      const sameTile = blue.x === pink.x && blue.y === pink.y;
+      const cross = blue.x === players[1].x && blue.y === players[1].y &&
+        pink.x === players[0].x && pink.y === players[0].y;
+      const wasSwapped = swappedUntil > 0;
+      if (sameTile || cross) {
+        if (!touching && now >= swappedUntil) {
+          swappedUntil = now + 3000;
+          status.textContent = '¡Tintas cruzadas!';
+        }
+        touching = true;
+      } else if (moves.some(move => move.moved)) {
+        touching = false;
+      }
+      moves.forEach((move, index) => {
+        if (!move.moved) return;
+        const player = players[index];
+        player.readyAt = now + 130;
+        if (!sameTile) {
+          player.x = move.x;
+          player.y = move.y;
+          paint.set(cell(move.x, move.y), ink(index, now));
+        }
+      });
+      if (wasSwapped && now >= swappedUntil) {
+        swappedUntil = 0;
+        status.textContent = 'Tito y Tita recuperaron su tinta.';
+      }
+      const winners = players.filter(player => [...player.target].every(key => paint.get(key) === player));
+      if (winners.length) {
+        finishRound(winners, now);
+        return;
+      }
+      if (wasSwapped || swappedUntil || moves.some(move => move.moved)) draw(now);
+    }
+
+    window.addEventListener('keydown', event => {
+      if (!players.some(player => player.keys[event.code]) || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      if (!roundOver && !event.repeat) held.add(event.code);
+    });
+    window.addEventListener('keyup', event => held.delete(event.code));
+    window.addEventListener('blur', () => held.clear());
+    next.addEventListener('click', () => {
+      if (matchOver) startMatch();
+      else startRound();
+    });
+    board.imageSmoothingEnabled = false;
+    players.forEach(player => {
+      player.image = new Image();
+      player.image.addEventListener('load', () => draw(performance.now()));
+      player.image.src = player.artwork;
+    });
+    startMatch();
+    window.setInterval(() => step(performance.now()), 25);
+  </script>
+</body>
+</html>

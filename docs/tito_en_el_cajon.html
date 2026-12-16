@@ -18,9 +18,9 @@
   button:disabled { opacity: .48; cursor: default; }
   :focus-visible { outline: 3px solid #fff1a1; outline-offset: 2px; }
   .drawer { position: relative; margin: 12px 18px 12px 0; padding: 10px; border: 3px solid #49282e; border-radius: 7px; background: #b17452; box-shadow: 0 7px #4b2a30, inset 0 0 0 4px #daae76; }
-  #board { position: relative; aspect-ratio: 1; isolation: isolate; background-color: #63414a; background-image: linear-gradient(to right, #976967 1px, transparent 1px), linear-gradient(to bottom, #976967 1px, transparent 1px); background-size: calc(100% / 6) calc(100% / 6); }
-  .exit { position: absolute; top: calc(100% / 3); height: calc(100% / 6); left: 100%; width: 26px; display: grid; place-items: center; background: #e6ef9e; color: #2c4834; border: 2px dashed #566238; font-weight: bold; }
-  .toy { position: absolute; width: calc(var(--w) * 100% / 6 - 6px); height: calc(var(--h) * 100% / 6 - 6px); left: calc(var(--x) * 100% / 6 + 3px); top: calc(var(--y) * 100% / 6 + 3px); min-height: 0; padding: 0; border: 2px solid #44273a; box-shadow: inset 0 -4px #0003; background: var(--fabric); color: #322036; touch-action: none; user-select: none; display: grid; place-content: center; justify-items: center; cursor: grab; }
+  #board { --size: 6; --exit-row: 2; position: relative; aspect-ratio: 1; isolation: isolate; background-color: #63414a; background-image: linear-gradient(to right, #976967 1px, transparent 1px), linear-gradient(to bottom, #976967 1px, transparent 1px); background-size: calc(100% / var(--size)) calc(100% / var(--size)); }
+  .exit { position: absolute; top: calc(var(--exit-row) * 100% / var(--size)); height: calc(100% / var(--size)); left: 100%; width: 26px; display: grid; place-items: center; background: #e6ef9e; color: #2c4834; border: 2px dashed #566238; font-weight: bold; }
+  .toy { position: absolute; width: calc(var(--w) * 100% / var(--size) - 6px); height: calc(var(--h) * 100% / var(--size) - 6px); left: calc(var(--x) * 100% / var(--size) + 3px); top: calc(var(--y) * 100% / var(--size) + 3px); min-height: 0; padding: 0; border: 2px solid #44273a; box-shadow: inset 0 -4px #0003; background: var(--fabric); color: #322036; touch-action: none; user-select: none; display: grid; place-content: center; justify-items: center; cursor: grab; }
   .toy[aria-pressed="true"] { border-color: #ffecab; z-index: 2; }
   .toy:active { cursor: grabbing; }
   .toy canvas { width: clamp(24px, 8vw, 45px); height: auto; image-rendering: auto; pointer-events: none; }
@@ -38,8 +38,8 @@
   button, select { color: #263d32; background: #f7efcb; border: 2px solid #5f704d; border-radius: 0; box-shadow: 2px 2px #b5b483; }
   :focus-visible { outline: 3px solid #20513e; outline-offset: 2px; }
   .drawer { margin-right: 17px; border: 4px solid #6f4730; border-radius: 0; background: repeating-linear-gradient(0deg, #b8804f 0 4px, #c28a58 4px 7px, #ba7f4b 7px 14px); box-shadow: 0 5px #503d2b, inset 0 0 0 3px #e1b778; }
-  #board { background-color: #bea378; background-image: linear-gradient(to right, #7663454d 1px, transparent 1px), linear-gradient(to bottom, #7663454d 1px, transparent 1px), conic-gradient(#dcc091 25%, #e4c99d 0 50%, #dcc091 0 75%, #e4c99d 0); background-size: calc(100% / 6) calc(100% / 6), calc(100% / 6) calc(100% / 6), calc(100% / 3) calc(100% / 3); }
-  .toy, .toy[aria-pressed="true"] { display: block; width: calc(var(--w) * 100% / 6); height: calc(var(--h) * 100% / 6); left: calc(var(--x) * 100% / 6); top: calc(var(--y) * 100% / 6); border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  #board { background-color: #bea378; background-image: linear-gradient(to right, #7663454d 1px, transparent 1px), linear-gradient(to bottom, #7663454d 1px, transparent 1px), conic-gradient(#dcc091 25%, #e4c99d 0 50%, #dcc091 0 75%, #e4c99d 0); background-size: calc(100% / var(--size)) calc(100% / var(--size)), calc(100% / var(--size)) calc(100% / var(--size)), calc(200% / var(--size)) calc(200% / var(--size)); }
+  .toy, .toy[aria-pressed="true"] { display: block; width: calc(var(--w) * 100% / var(--size)); height: calc(var(--h) * 100% / var(--size)); left: calc(var(--x) * 100% / var(--size)); top: calc(var(--y) * 100% / var(--size)); border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   .toy canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(1px 2px #4f382d79); }
   .toy[aria-pressed="true"] canvas { filter: drop-shadow(1px 0 #fffad7) drop-shadow(-1px 0 #fffad7) drop-shadow(0 2px #fffad7); }
   .toy:disabled { opacity: 1; }
@@ -78,7 +78,7 @@
       linear-gradient(to bottom, #e2e6c26e 1px, transparent 1px),
       radial-gradient(circle at 30% 30%, #d9deb525 .5px, transparent .8px),
       linear-gradient(135deg, #89976b, #697a50);
-    background-size: calc(100% / 6) calc(100% / 6), calc(100% / 6) calc(100% / 6), 3px 3px, 100% 100%;
+    background-size: calc(100% / var(--size)) calc(100% / var(--size)), calc(100% / var(--size)) calc(100% / var(--size)), 3px 3px, 100% 100%;
     box-shadow: 0 0 0 1px #6c3e24, inset 0 4px 9px #24301d80, inset 3px 0 6px #26341e80, inset 0 -2px 5px #24301d55;
   }
   .exit {
@@ -104,6 +104,13 @@
     border-radius: 2px 5px 5px 2px;
     box-shadow: 1px 2px 2px #50351f44;
   }
+  .drawer { overflow: hidden; }
+  .exit { background: linear-gradient(90deg, #829065, #43543a); z-index: 1; }
+  .exit::after { content: '→'; left: 50%; width: auto; transform: translate(-50%, -50%); border: 0; background: transparent; color: #fff6d6; box-shadow: none; }
+  .toy.escaping { z-index: 4; pointer-events: none; }
+  #record { font-size: 13px; margin: 6px 0 0; }
+  #continue { margin-top: 8px; }
+  #challenge #salute:not([hidden]) { display: block; width: 112px; height: 56px; margin: 8px auto; }
   .feedback { display: flex; align-items: center; gap: 10px; }
   #salute { width: 40px; height: 20px; image-rendering: auto; transform: rotate(-90deg); }
   @media (prefers-reduced-motion: no-preference) {
@@ -140,6 +147,8 @@
     <label>Nivel <select id="levels"></select></label>
     <span id="count">0 movimientos</span>
   </div>
+  <button id="continue" type="button" hidden>Continuar</button>
+  <p id="record" hidden></p>
   <div class="drawer">
     <div id="board" role="group" aria-label="Cajón de peluches de seis por seis">
       <div class="exit" role="img" aria-label="Salida a la derecha">➜</div>
@@ -177,8 +186,8 @@
 <script>
 'use strict';
 
-const SIZE = 6;
-const EXIT_ROW = 2;
+const CLASSIC_LEVELS = 10;
+const boardSize = level => level < CLASSIC_LEVELS ? 6 : 7;
 const levels = [
   [[0,2,"h",2,"tito"],[4,1,"v",3,"shark"],[2,4,"h",4,"croc"],[0,4,"both",1,"small"]],
   [[2,2,"h",2,"tito"],[2,4,"h",4,"croc"],[4,0,"v",3,"shark"],[1,2,"both",1,"small"],[1,1,"h",2,"flowers"],[5,1,"v",2,"rabbit"],[0,3,"v",2,"polka"]],
@@ -190,6 +199,16 @@ const levels = [
   [[0,2,"h",2,"tito"],[4,4,"h",2,"rabbit"],[1,1,"h",4,"croc"],[0,0,"v",2,"flowers"],[3,3,"v",2,"polka"],[4,3,"h",2,"panda"],[2,2,"both",1,"small"],[5,0,"v",3,"shark"]],
   [[0,2,"h",2,"tito"],[4,4,"h",2,"polka"],[4,3,"h",2,"panda"],[5,0,"v",3,"shark"],[2,0,"both",1,"small"],[3,3,"v",2,"flowers"],[2,2,"v",2,"rabbit"],[1,1,"h",4,"croc"]],
   [[0,2,"h",2,"tito"],[5,0,"v",3,"shark"],[3,3,"v",2,"flowers"],[4,3,"h",2,"panda"],[4,4,"h",2,"polka"],[2,2,"v",2,"rabbit"],[2,4,"both",1,"small"],[1,1,"h",4,"croc"]],
+  [[0,3,"h",2,"tito"],[4,2,"v",3,"croc"],[2,3,"v",3,"shark"],[0,6,"h",3,"flowers"],[4,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"v",2,"panda"],[6,3,"both",1,"small"]],
+  [[0,3,"h",2,"tito"],[4,4,"v",3,"croc"],[2,3,"v",2,"shark"],[0,5,"h",3,"flowers"],[3,0,"h",3,"rabbit"],[5,3,"v",2,"polka"],[2,0,"v",2,"panda"],[4,3,"both",1,"small"]],
+  [[0,3,"h",2,"tito"],[4,4,"v",3,"croc"],[2,3,"v",3,"shark"],[0,6,"h",3,"flowers"],[3,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"v",2,"panda"],[3,1,"both",1,"small"]],
+  [[0,3,"h",2,"tito"],[4,4,"v",3,"croc"],[2,2,"v",2,"shark"],[1,5,"h",3,"flowers"],[3,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"v",2,"panda"],[6,3,"both",1,"small"]],
+  [[0,3,"h",2,"tito"],[4,4,"v",3,"croc"],[2,3,"v",3,"shark"],[0,6,"h",3,"flowers"],[4,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"v",2,"panda"],[3,0,"both",1,"small"]],
+  [[0,3,"h",2,"tito"],[4,4,"v",3,"croc"],[2,2,"v",3,"shark"],[0,5,"h",3,"flowers"],[5,2,"v",3,"rabbit"],[3,1,"h",2,"polka"],[2,0,"v",2,"panda"],[4,3,"both",1,"small"]],
+  [[0,3,"h",2,"tito"],[4,1,"v",3,"croc"],[2,1,"v",3,"shark"],[4,6,"h",3,"flowers"],[4,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"h",2,"panda"]],
+  [[0,3,"h",2,"tito"],[4,3,"v",3,"croc"],[2,3,"v",3,"shark"],[2,6,"h",3,"flowers"],[4,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"h",2,"panda"]],
+  [[0,3,"h",2,"tito"],[4,1,"v",3,"croc"],[2,1,"v",3,"shark"],[0,4,"h",3,"flowers"],[4,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"h",2,"panda"]],
+  [[0,3,"h",2,"tito"],[4,4,"v",3,"croc"],[2,1,"v",3,"shark"],[0,6,"h",3,"flowers"],[4,0,"h",3,"rabbit"],[1,0,"v",3,"polka"],[2,0,"h",2,"panda"]],
 ];
 // Source rectangles in the 1774 × 887 transparent illustration sheet.
 const toys = {
@@ -204,47 +223,47 @@ const toys = {
 };
 
 
-function loadPieces(layout) {
+function loadPieces(layout, size) {
   return layout.map(([x, y, axis, length, toy]) => ({
     axis, length, toy,
-    start: y * SIZE + x,
+    start: y * size + x,
   }));
 }
-function occupancy(pieces, positions) {
-  const cells = new Int8Array(SIZE * SIZE).fill(-1);
+function occupancy(pieces, positions, size) {
+  const cells = new Int8Array(size * size).fill(-1);
   pieces.forEach(({axis, length}, id) => {
-    for (let offset = 0; offset < length; offset++) cells[positions[id] + offset * (axis === 'v' ? SIZE : 1)] = id;
+    for (let offset = 0; offset < length; offset++) cells[positions[id] + offset * (axis === 'v' ? size : 1)] = id;
   });
   return cells;
 }
-function limits(pieces, positions, id, axis, cells = occupancy(pieces, positions)) {
-  const stride = axis === 'h' ? 1 : SIZE;
+function limits(pieces, positions, id, axis, size, cells = occupancy(pieces, positions, size)) {
+  const stride = axis === 'h' ? 1 : size;
   const pos = positions[id];
-  const coordinate = axis === 'h' ? pos % SIZE : Math.floor(pos / SIZE);
+  const coordinate = axis === 'h' ? pos % size : Math.floor(pos / size);
   const {length} = pieces[id];
   let low = 0;
   let high = 0;
   while (coordinate + low > 0 && cells[pos + (low - 1) * stride] === -1) low--;
-  while (coordinate + high + length < SIZE && cells[pos + (high + length) * stride] === -1) high++;
+  while (coordinate + high + length < size && cells[pos + (high + length) * stride] === -1) high++;
   return [low, high];
 }
-function solve(pieces, start) {
+function solve(pieces, start, size) {
   const queue = [{positions: start, first: null, moves: 0}];
   const visited = new Set([start.join(',')]);
   for (let cursor = 0; cursor < queue.length; cursor++) {
     const {positions, first, moves} = queue[cursor];
-    const cells = occupancy(pieces, positions);
+    const cells = occupancy(pieces, positions, size);
     for (const [id, piece] of pieces.entries()) {
       const axes = piece.axis === 'both' ? ['h', 'v'] : [piece.axis];
       for (const axis of axes) {
-        const [low, high] = limits(pieces, positions, id, axis, cells);
-        if (id === 0 && positions[0] % SIZE + high + piece.length === SIZE) {
+        const [low, high] = limits(pieces, positions, id, axis, size, cells);
+        if (id === 0 && positions[0] % size + high + piece.length === size) {
           return {first: first ?? {id, axis, distance: high + 1}, moves: moves + 1};
         }
         for (let distance = low; distance <= high; distance++) {
           if (!distance) continue;
           const next = positions.slice();
-          next[id] += distance * (axis === 'h' ? 1 : SIZE);
+          next[id] += distance * (axis === 'h' ? 1 : size);
           const key = next.join(',');
           if (visited.has(key)) continue;
           visited.add(key);
@@ -269,10 +288,51 @@ const challengeForm = document.querySelector('#challenge-form');
 const answer = document.querySelector('#answer');
 const checkAnswer = document.querySelector('#check-answer');
 const mathFeedback = document.querySelector('#math-feedback');
-const sums = [[13,15],[12,16],[22,14],[25,13],[26,17],[34,19],[38,24],[45,28],[36,52],[54,46]];
+const sums = [[13,15],[12,16],[22,14],[25,13],[26,17],[34,19],[38,24],[45,28],[36,52],[54,46],[37,28],[46,25],[58,16],[47,34],[29,57],[63,29],[56,38],[48,49],[58,41],[57,43]];
 const hint = document.querySelector('#hint');
 const arrows = {ArrowLeft: ['h', -1], ArrowRight: ['h', 1], ArrowUp: ['v', -1], ArrowDown: ['v', 1]};
-let pieces, positions, buttons, history, selected, drag, won;
+const storageKey = 'tito-en-el-cajon:v1';
+const continueButton = document.querySelector('#continue');
+const record = document.querySelector('#record');
+let size, pieces, positions, buttons, history, selected, drag, won, escaping;
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey)) ?? {};
+} catch {}
+const best = levels.map((_, index) => {
+  const count = index >= 10 && saved.game?.drawerRevision !== 2 ? null : saved.best?.[index];
+  return Number.isSafeInteger(count) && count > 0 ? count : null;
+});
+let pending = saved.game;
+const drawerRevision = 2;
+if (!Number.isInteger(pending?.level) || !levels[pending.level] ||
+    (pending.level >= 10 && pending.drawerRevision !== drawerRevision) ||
+    !Array.isArray(pending.history) ||
+    ![pending.positions, ...pending.history].every(state =>
+      Array.isArray(state) && state.length === levels[pending.level].length &&
+      state.every(cell => Number.isInteger(cell) && cell >= 0 && cell < boardSize(pending.level) ** 2))) {
+  pending = null;
+}
+
+function save(phase = 'playing') {
+  pending = null;
+  continueButton.hidden = true;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      best,
+      game: {level: select.selectedIndex, positions, history, phase, drawerRevision},
+    }));
+  } catch {}
+}
+
+function renderRecords() {
+  best.forEach((moves, index) => {
+    select.options[index].textContent = moves ? (index + 1) + ' ★' : String(index + 1);
+  });
+  const moves = best[select.selectedIndex];
+  record.hidden = !moves;
+  record.textContent = moves ? '★ Récord: ' + moves + (moves === 1 ? ' movimiento' : ' movimientos') : '';
+}
 
 const artwork = new Image();
 let artworkReady = false;
@@ -299,26 +359,32 @@ function drawToy(canvas, kind, axis) {
 
 function render() {
   buttons.forEach((button, id) => {
-    button.style.setProperty('--x', positions[id] % SIZE);
-    button.style.setProperty('--y', Math.floor(positions[id] / SIZE));
+    button.style.setProperty('--x', positions[id] % size);
+    button.style.setProperty('--y', Math.floor(positions[id] / size));
     button.classList.toggle('held', drag?.id === id);
     button.dataset.guide = drag?.id === id ? drag.axis ?? '' : '';
-    button.classList.toggle('escaped', won && id === 0);
+    button.classList.toggle('escaped', won && id === 0 && !escaping);
     button.disabled = won;
     button.setAttribute('aria-pressed', selected === id);
   });
   document.querySelector('#count').textContent = history.length === 1 ? '1 movimiento' : `${history.length} movimientos`;
-  undo.disabled = history.length === 0;
+  undo.disabled = won || history.length === 0;
   hint.disabled = won;
-  salute.hidden = !won;
+  select.disabled = escaping;
+  document.querySelector('#reset').disabled = escaping;
 }
 
-function startLevel() {
+function startLevel(snapshot) {
+  escaping = false;
   challenge.hidden = true;
   play.hidden = false;
-  pieces = loadPieces(levels[select.selectedIndex]);
-  positions = pieces.map(piece => piece.start);
-  history = [];
+  size = boardSize(select.selectedIndex);
+  pieces = loadPieces(levels[select.selectedIndex], size);
+  board.style.setProperty('--size', size);
+  board.style.setProperty('--exit-row', Math.floor(pieces[0].start / size));
+  board.setAttribute('aria-label', 'Cajón de peluches de ' + size + ' por ' + size);
+  positions = snapshot?.positions ?? pieces.map(piece => piece.start);
+  history = snapshot?.history ?? [];
   selected = 0;
   won = false;
   drag = null;
@@ -345,22 +411,23 @@ function startLevel() {
   status.textContent = pieces.some(piece => piece.axis === 'both')
     ? 'Pompón se mueve en los dos ejes. Los peluches largos solo en el suyo.'
     : 'Deslizá los peluches largos sobre su eje y abrile paso a Tito.';
+  renderRecords();
   render();
 }
 
 function canExit(high) {
-  return positions[0] % SIZE + high + pieces[0].length === SIZE;
+  return positions[0] % size + high + pieces[0].length === size;
 }
 
 function move(id, axis, target) {
   if (won) return;
   if (pieces[id].axis !== axis && pieces[id].axis !== 'both') return;
-  const [low, high] = limits(pieces, positions, id, axis);
+  const [low, high] = limits(pieces, positions, id, axis, size);
   const escapes = id === 0 && canExit(high) && target > high;
   const distance = Math.max(low, Math.min(high, target));
   if (!distance && !escapes) return;
   history.push(positions.slice());
-  positions[id] += distance * (axis === 'h' ? 1 : SIZE);
+  positions[id] += distance * (axis === 'h' ? 1 : size);
   buttons[id].classList.remove('landed');
   void buttons[id].offsetWidth;
   buttons[id].classList.add('landed');
@@ -368,13 +435,63 @@ function move(id, axis, target) {
   status.textContent = won
     ? (select.selectedIndex === levels.length - 1 ? '¡Sacaste a Tito y completaste el último nivel!' : '¡Sacaste a Tito del cajón!')
     : '';
-  render();
-  if (won) startChallenge();
+  if (won) {
+    const level = select.selectedIndex;
+    best[level] = Math.min(best[level] ?? Infinity, history.length);
+    renderRecords();
+    save('challenge');
+    animateEscape();
+  } else {
+    save();
+    render();
+  }
 }
 
 levels.forEach((_, index) => select.add(new Option(String(index + 1))));
-select.addEventListener('change', startLevel);
-document.querySelector('#reset').addEventListener('click', startLevel);
+function restart() {
+  startLevel();
+  save();
+}
+select.addEventListener('change', restart);
+document.querySelector('#reset').addEventListener('click', restart);
+continueButton.addEventListener('click', () => {
+  if (!pending) return;
+  const snapshot = pending;
+  select.selectedIndex = snapshot.level;
+  startLevel(snapshot);
+  if (snapshot.phase === 'challenge' || snapshot.phase === 'answered') {
+    won = true;
+    render();
+    startChallenge();
+    if (snapshot.phase === 'answered') completeChallenge();
+  } else {
+    buttons[0].focus();
+  }
+  save(snapshot.phase);
+});
+
+function animateEscape() {
+  const tito = buttons[0];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !tito.animate) {
+    render();
+    startChallenge();
+    return;
+  }
+  escaping = true;
+  tito.classList.add('escaping');
+  const distance = tito.offsetWidth + board.parentElement.clientWidth - board.clientWidth;
+  const animation = tito.animate(
+    [{transform: 'translateX(0)'}, {transform: 'translateX(' + distance + 'px)'}],
+    {duration: 480, easing: 'ease-in', fill: 'forwards'},
+  );
+  render();
+  animation.finished.then(() => {
+    escaping = false;
+    render();
+    animation.cancel();
+    startChallenge();
+  });
+}
 function startChallenge() {
   const [a, b] = sums[select.selectedIndex];
   document.querySelector('#challenge-intro').textContent = '¡Sacaste a Tito! Resolvé esta suma para seguir.';
@@ -387,7 +504,8 @@ function startChallenge() {
   checkAnswer.hidden = false;
   mathFeedback.textContent = '';
   next.hidden = true;
-  next.textContent = select.selectedIndex === levels.length - 1 ? 'Volver al primer cajón' : 'Siguiente cajón';
+  next.textContent = select.selectedIndex === levels.length - 1 ? 'Volver a los niveles' : 'Siguiente nivel';
+  salute.hidden = false;
   play.hidden = true;
   challenge.hidden = false;
   document.querySelector('#challenge-title').focus();
@@ -408,18 +526,25 @@ challengeForm.addEventListener('submit', event => {
     answer.select();
     return;
   }
+  completeChallenge();
+  save('answered');
+});
+
+function completeChallenge() {
+  const [a, b] = sums[select.selectedIndex];
+  answer.value = a + b;
   mathFeedback.textContent = '¡Muy bien, Paloma! ' + a + ' + ' + b + ' = ' + (a + b) + '.';
   answer.readOnly = true;
   answer.removeAttribute('aria-invalid');
   checkAnswer.hidden = true;
   next.hidden = false;
   next.focus();
-});
+}
 
 next.addEventListener('click', () => {
   if (challenge.hidden || next.hidden) return;
   select.selectedIndex = (select.selectedIndex + 1) % levels.length;
-  startLevel();
+  restart();
   select.focus();
 });
 undo.addEventListener('click', () => {
@@ -427,11 +552,12 @@ undo.addEventListener('click', () => {
   positions = history.pop();
   won = false;
   status.textContent = 'Movimiento deshecho.';
+  save();
   render();
   if (undo.disabled) buttons[selected].focus();
 });
 hint.addEventListener('click', () => {
-  const result = solve(pieces, positions);
+  const result = solve(pieces, positions, size);
   if (!result) {
     status.textContent = 'Desde acá Tito no puede salir. Probá deshacer un movimiento.';
     return;
@@ -443,7 +569,7 @@ hint.addEventListener('click', () => {
     ? (forward ? 'la derecha' : 'la izquierda')
     : (forward ? 'abajo' : 'arriba');
   const spaces = Math.abs(distance);
-  status.textContent = id === 0 && distance > limits(pieces, positions, id, axis)[1]
+  status.textContent = id === 0 && distance > limits(pieces, positions, id, axis, size)[1]
     ? 'Pista: deslizá a Tito hacia la derecha hasta sacarlo.'
     : `Pista: mové a ${toys[pieces[id].toy].name} ${spaces} ${spaces === 1 ? 'casilla' : 'casillas'} hacia ${direction}.`;
   buttons[id].focus();
@@ -479,16 +605,16 @@ function dragDistance(event) {
     drag.axis = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
   }
   if (!drag.axis) return 0;
-  return (drag.axis === 'h' ? dx : dy) / (board.clientWidth / SIZE);
+  return (drag.axis === 'h' ? dx : dy) / (board.clientWidth / size);
 }
 board.addEventListener('pointermove', event => {
   if (!drag || drag.pointer !== event.pointerId) return;
   const distance = dragDistance(event);
   const {id, axis} = drag;
   if (!axis) return;
-  const [low, high] = limits(pieces, positions, id, axis);
+  const [low, high] = limits(pieces, positions, id, axis, size);
   const max = id === 0 && canExit(high) ? high + 0.65 : high;
-  const pixels = Math.max(low, Math.min(max, distance)) * board.clientWidth / SIZE;
+  const pixels = Math.max(low, Math.min(max, distance)) * board.clientWidth / size;
   buttons[id].style.transform = axis === 'h' ? 'translateX(' + pixels + 'px)' : 'translateY(' + pixels + 'px)';
   buttons[id].dataset.guide = axis;
 });
@@ -516,6 +642,8 @@ artwork.addEventListener('error', () => {
   status.textContent = 'No se pudieron cargar las ilustraciones.';
 });
 startLevel();
+continueButton.hidden = !pending;
+if (pending) continueButton.textContent = 'Continuar nivel ' + (pending.level + 1);
 artwork.src = document.querySelector('#plush-artwork').textContent.trim();
 </script>
 </html>

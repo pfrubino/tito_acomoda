@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tito Cocina · Recetario</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:Consolas,"Courier New",monospace;color:#3c302b;background:#233c36;--ink:#473429;--cream:#fff4da;--green:#407466;--gold:#e7aa5b;--wood:#ad7047}
+body{margin:0;min-height:100vh;background-color:#28463e;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#1d362f55 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#1d362f55 31px 32px);padding:20px}
+main{max-width:1040px;margin:0 auto;padding:20px;background:#f4e4c4;border:4px solid #322c29;box-shadow:0 5px #172c27,6px 10px #172c27;position:relative}
+header{display:flex;align-items:center;gap:14px;position:relative;background:#e4c294;border:3px solid var(--ink);box-shadow:inset 0 3px #f8e4b8,0 4px #71503c;margin-bottom:17px;padding:8px 16px;min-height:104px;background-image:repeating-linear-gradient(90deg,transparent 0 39px,#c599722a 39px 40px)}
+header .chef{width:100px;height:100px;flex:none;filter:drop-shadow(2px 2px #ac8158)}
+header h1{font-size:clamp(27px,5vw,43px);line-height:1.04;margin:0 0 6px;letter-spacing:-2px;color:#31483c;text-shadow:2px 2px #fff1ce}
+header small{font-size:13px;color:#6d4832;font-weight:bold}header .header-controls{display:flex;gap:7px;margin-left:auto;align-self:flex-start;padding-top:9px}
+h2{font-size:15px;letter-spacing:.5px;margin:0 0 10px;line-height:1.25}p{margin:0;line-height:1.45}
+button{font:inherit;cursor:pointer;color:#453328;background:#fff0ce;border:2px solid #775439;box-shadow:0 3px #896445,inset 0 2px #fff8e6;padding:8px;min-height:44px;transition:background .12s,transform .12s}
+button:hover{background:#ffe2a9}button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px #896445}
+button:focus-visible{outline:3px solid #266b58;outline-offset:3px}button[aria-pressed=true]{background:#dbeabd;border-color:#3e7358;box-shadow:0 3px #3e7358,inset 0 0 0 2px #f5ffdb}button:disabled{opacity:.5;cursor:default}
+.sound{font-size:15px;min-width:46px}#reset{font-size:12px}
+.progress{display:flex;justify-content:space-between;font-size:14px;font-weight:bold;margin:0 0 6px;color:#584433}
+#count{color:#48644c}.track{height:16px;background:#d9c5a1;border:2px solid #775638;position:relative;box-shadow:inset 0 2px #bba680}
+.track div{height:100%;background:linear-gradient(#9cc575 0 25%,#6b9e59 25% 80%,#477b4b 80%);transition:width .22s}
+.track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#765638 0 10%);pointer-events:none}
+.instruction{position:relative;display:flex;align-items:center;gap:13px;background:#fff9e6;border:2px solid #98704d;box-shadow:inset 0 -3px #ead9b7;margin:13px 0 16px;padding:11px 16px;min-height:72px}.instruction strong{font-family:system-ui,sans-serif;font-size:clamp(15px,2.5vw,19px);line-height:1.35;color:#4a3b2e}.instruction canvas{width:52px;height:52px}
+.kitchen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:15px;align-items:stretch}
+.panel{min-width:0;border:3px solid #63442e;padding:0 10px 11px;background:#e6c398;box-shadow:inset 0 0 0 2px #f8ddb0,0 4px #9b704c}
+.panel h2{background:#9b6040;border-bottom:3px solid #63442e;box-shadow:inset 0 2px #bb8054;color:#fff1ce;padding:9px 12px;margin:0 -10px 10px;text-shadow:1px 1px #65422f}
+.pantry{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 5px;padding:3px;background:repeating-linear-gradient(0deg,#b17a4e 0 5px,#d4a674 5px 52px)}
+.ingredient{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;font:600 11px/1.15 system-ui,sans-serif;padding:5px 2px 7px;overflow-wrap:anywhere;background:#f7e9c7;border-color:#8d6241;box-shadow:0 3px #996c49,inset 0 2px #fff8e6;min-height:82px}
+.ingredient canvas{width:48px;height:48px;max-width:100%}
+.ingredient[aria-pressed=true]:after,.dish[aria-pressed=true]:after{content:"✓";position:absolute;right:2px;top:2px;display:grid;place-items:center;background:#367157;color:#fff8dd;font:bold 12px/1 system-ui;width:17px;height:17px;border:1px solid #254b3c}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;width:48px;height:48px;flex-shrink:0}
+.workbench{border:2px solid #72472f;background:#dfc190;overflow:hidden}
+.kitchen-scene{display:block;width:100%;height:auto;aspect-ratio:144/46}
+.counter{position:relative;z-index:0;background:#d3a46e;background-image:repeating-linear-gradient(0deg,transparent 0 23px,#b37b4b55 23px 24px),repeating-linear-gradient(90deg,transparent 0 89px,#b37b4b33 89px 90px);border-top:4px solid #8f573c;border-bottom:5px solid #95613e;min-height:139px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;padding:10px;box-shadow:inset 0 3px #eec48c}
+.dish{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(46%,150px);text-align:center;font:700 13px/1.2 system-ui,sans-serif;gap:3px;color:#513a2c;background:#f0d5a5;padding:4px 6px 7px;border:2px solid #bc8658;box-shadow:inset 0 2px #ffeac4}
+.dish canvas{width:90px;height:90px;max-width:100%}.empty{color:#6b462e;text-align:center;font:600 13px/1.4 system-ui,sans-serif;background:#f4d9ae;padding:12px 16px;border:2px dashed #ad794c;max-width:230px}
+.selection{min-height:42px;padding:8px;background:#fff0cc;margin-top:8px;border:2px solid #b88d5b;font:600 12px/1.4 system-ui,sans-serif;color:#5d4936}
+.actions{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}.actions button{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px/1.15 system-ui,sans-serif;padding:7px 2px 8px;background:#f8ebc9;min-height:64px}.actions button:hover{background:#ffdf9f}.actions canvas{width:34px;height:34px;order:-1}
+.action-panel{margin-top:17px;background:#cbd7a8;border:3px solid #5a7552;padding:12px;box-shadow:inset 0 2px #edf1c7,0 3px #71865c}.action-panel h2{color:#3f593d}
+#feedback{min-height:45px;margin-top:12px;padding:10px 13px;background:#fff6dc;border:2px solid #b99e70;border-left:6px solid #6d955e;font:600 14px/1.4 system-ui,sans-serif;color:#4f513c}#feedback.error{border-left-color:#ba6448;color:#963f30}
+.knead{margin-top:13px;text-align:center;background:#fff3d0;border:3px solid #9a7047;padding:12px}.knead button{display:inline-grid;justify-items:center;gap:4px;font-weight:bold;min-width:160px;touch-action:manipulation}.knead canvas{width:112px;height:112px}.knead.pressed canvas{transform:scale(1.13,.82)}.knead-meter{letter-spacing:4px;color:#607d39;font-size:20px;margin:8px 0}
+.celebrate{text-align:center;background:#dbe6b2;padding:18px;border:3px solid #648254;margin-top:12px;box-shadow:inset 0 0 0 3px #eff4d0}.celebrate .victory-art{display:flex;align-items:center;justify-content:center;gap:10px}.celebrate canvas{width:150px;height:150px}.celebrate h2{font-size:25px}.celebrate button{margin-top:14px;font-weight:bold}
+dialog{color:#3f342b;background:#fff0cb;border:4px solid #64472f;box-shadow:0 0 0 3px #dfb978,7px 9px #182b24;padding:14px 20px 20px;text-align:center;width:min(94vw,560px);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#172b26dc}dialog .chef{width:112px;height:112px}dialog h2{font-size:clamp(21px,5vw,29px);margin:6px 0 12px;color:#4b6845;letter-spacing:-1px;text-shadow:1px 1px #fcffdf}
+.milestone-hero{position:relative;background:repeating-conic-gradient(from 4deg,#efd29a 0deg 15deg,#f9e5b7 15deg 30deg);border:2px solid #d8b478;margin-bottom:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:114px}
+.milestone-hero canvas{filter:drop-shadow(2px 3px #b99860);z-index:1}.milestone-hero:before,.milestone-hero:after{content:"✦";position:absolute;top:20px;color:#fff9ce;text-shadow:2px 2px #ce9a51;font-size:32px;animation:twinkle 1.2s steps(4,end) infinite}.milestone-hero:before{left:22%}.milestone-hero:after{right:19%;top:56px;animation-delay:.3s}
+.transform{display:grid;grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:7px;align-items:center}.art-stage{min-width:0;display:grid;justify-items:center;gap:5px;padding:8px 4px;background:#e6bc83;border:2px solid #ae794c;box-shadow:inset 0 0 0 2px #fff0c7}.art-stage.after{background:#dce6af;border-color:#81934d;box-shadow:inset 0 0 0 2px #f5f6d3}
+.art-stage strong{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#674b30}.art-stage.after strong{color:#426637}.art-stage .art-row{display:flex;align-items:center;justify-content:center;width:100%;min-height:90px;background:linear-gradient(#fff0c900 72%,#8b643c20 72%)}.transform .art-stage canvas{width:min(100%,150px);height:auto;aspect-ratio:1;opacity:1;flex-shrink:1;min-width:0}.transform .art-row.duo canvas{width:50%}
+.art-stage small{font:700 12px/1.25 system-ui,sans-serif;min-height:30px;display:grid;align-items:center}.stage-arrow{font-size:27px;font-weight:bold;color:#95683a}
+.transform .new{animation:reveal .6s steps(7,end) both;transform-origin:center bottom}#milestone-note{font:600 14px/1.45 system-ui,sans-serif;margin:13px 0 17px}#continue{font-weight:bold;background:#c3dd91;min-width:145px;border-color:#648254;box-shadow:0 4px #648254,inset 0 2px #f0ffca}
+@keyframes reveal{0%{opacity:.4;transform:scale(.75)}65%{opacity:1;transform:scale(1.09)}100%{transform:scale(1)}}@keyframes twinkle{0%,100%{opacity:.45;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
+[hidden]{display:none!important}
+@media(max-width:780px){.pantry{grid-template-columns:repeat(4,minmax(0,1fr))}.actions{grid-template-columns:repeat(4,minmax(0,1fr))}.actions button{min-height:58px}}
+@media(max-width:620px){body{padding:0}main{padding:10px;border:0;min-height:100vh;box-shadow:none}header{gap:6px;padding:5px 8px;min-height:80px;margin-bottom:13px}header .chef{width:72px;height:72px}header h1{font-size:28px;letter-spacing:-1px}header small{font-size:11px}header .header-controls{padding-top:2px;gap:4px;flex-shrink:0}header button{padding:5px;min-height:36px}.sound{min-width:35px}#reset{font-size:11px}.kitchen{grid-template-columns:1fr;gap:12px}.panel{padding-bottom:8px}.panel h2{padding:6px 10px;margin-bottom:6px}.pantry{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.ingredient{min-height:68px;font-size:10px;padding:3px 1px 5px}.ingredient canvas{width:39px;height:39px}.kitchen-scene{max-height:90px;object-fit:cover;object-position:center}.counter{min-height:92px;padding:5px}.dish canvas{width:69px;height:69px}.selection{min-height:36px;padding:6px}.instruction{padding:7px;gap:8px;min-height:61px;margin:10px 0 12px}.instruction canvas{width:40px;height:40px}.action-panel{padding:8px;margin-top:13px}.actions{gap:6px}.actions button{min-height:52px;padding:4px 1px}.actions canvas{width:28px;height:28px}dialog{padding:10px 12px 15px}dialog .chef{width:90px;height:90px}.milestone-hero{min-height:94px}.celebrate canvas{width:120px;height:120px}}
+@media(max-width:350px){header .chef{width:56px;height:56px}header h1{font-size:24px}.pantry{grid-template-columns:repeat(4,minmax(0,1fr))}.art-stage{padding:4px 2px}.transform{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}.stage-arrow{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.recipe-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 15px}
+.recipe-list button{display:grid;grid-template-columns:48px 1fr;align-items:center;text-align:left;gap:0 7px;min-width:0;padding:5px 7px;font:700 13px/1.2 system-ui,sans-serif}
+.recipe-list canvas{grid-row:span 2;width:48px;height:48px}
+.recipe-list small{font-size:11px;color:#67563e;font-weight:600}
+.recipe-list button[aria-pressed=true] small{color:#385a3e}
+header .chef{width:110px;height:110px}
+@media(max-width:620px){.recipe-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:10px}.recipe-list button{grid-template-columns:38px 1fr;padding:3px 5px;min-height:44px;font-size:12px}.recipe-list canvas{width:38px;height:38px}.recipe-list small{font-size:10px}header .chef{width:78px;height:78px}}
+.transform .flip{animation:flipPancake .7s steps(8,end) both;transform-origin:center}@keyframes flipPancake{0%{transform:translateY(0) scaleY(1)}45%{transform:translateY(-16%) scaleY(.18)}75%{transform:translateY(-5%) scaleY(1)}100%{transform:translateY(0) scaleY(1)}}
+</style>
+</head>
+<body><main>
+<header><canvas class="chef" data-art="chef" width="64" height="64" aria-hidden="true"></canvas><div><h1>Tito Cocina</h1><small id="recipe-name">Pizza de mozzarella</small></div><div class="header-controls"><button id="sound" class="sound" type="button" aria-label="Sonido activado" aria-pressed="true">♫</button><button id="reset" type="button">Reiniciar</button></div></header>
+<nav class="recipe-list" id="recipe-list" aria-label="Elegí una receta"></nav><div class="progress"><span id="step"></span><span id="count"></span></div><div class="track" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="bar"></div></div>
+<div class="instruction"><canvas data-art="book" width="24" height="24" aria-hidden="true"></canvas><strong id="instruction" aria-live="polite"></strong></div>
+<div id="play">
+<div class="kitchen">
+<section class="panel"><h2>ALACENA</h2><div class="pantry" id="pantry"></div></section>
+<section class="panel"><h2>MESA DE TRABAJO</h2><div class="workbench"><canvas class="kitchen-scene" data-art="kitchen" width="144" height="46" aria-hidden="true"></canvas><div class="counter" id="counter"></div></div><div class="selection" id="selection" aria-live="polite"></div></section>
+</div>
+<section class="action-panel"><h2>¿QUÉ HACEMOS AHORA?</h2><div class="actions" id="actions"></div></section>
+<section id="knead" class="knead" hidden><p>¡Trabajá la masa con las manos!</p><button id="knead-press" type="button"><canvas data-art="raw" width="24" height="24" aria-hidden="true"></canvas>Presionar masa</button><div id="knead-meter" class="knead-meter" role="status">0 / 5</div><button id="knead-cancel" type="button">Cancelar</button></section>
+<p id="feedback" role="status">Leé la receta, elegí los ingredientes y tocá la acción correcta.</p>
+</div>
+<section id="finished" class="celebrate" hidden><div class="victory-art"><canvas data-art="chef-happy" width="64" height="64" aria-hidden="true"></canvas><canvas id="finished-art" data-art="pizza" width="48" height="48" aria-hidden="true"></canvas></div><h2 id="finished-title">¡Pizza lista!</h2><p id="finished-count">¡Excelente, chef!</p><p>Si cocinás de verdad, pedile ayuda a un adulto.</p><button id="again">Volver a cocinar</button></section>
+</main>
+<dialog id="milestone" aria-labelledby="milestone-title"><div class="milestone-hero"><canvas id="happy-chef" class="chef" width="64" height="64" aria-hidden="true"></canvas></div><h2 id="milestone-title"></h2><div class="transform" id="transform"></div><p id="milestone-note"></p><button id="continue" type="button">¡A seguir!</button></dialog>
+<script>
+// Datos y reglas independientes de la interfaz: una receta nueva solo necesita sus pasos.
+const ingredients={water:'Agua',yeast:'Levadura',flour:'Harina',salt:'Sal',sauce:'Salsa de tomate',cheese:'Mozzarella',egg:'Huevo',sugar:'Azúcar',milk:'Leche',oil:'Aceite',butter:'Manteca',chips:'Chocolate',powder:'Polvo de hornear',dulce:'Dulce de leche',vanilla:'Vainilla'};
+const names={...ingredients,wet:'Agua con levadura',dry:'Harina con sal',raw:'Masa',kneaded:'Masa amasada',risen:'Masa levada',flat:'Masa estirada',base:'Base precocida',topped:'Pizza sin terminar',pizza:'Pizza lista',creamMix:'Manteca y azúcar',cookieDough:'Masa de galletitas',chipDough:'Masa con chocolate',cookieTray:'Galletitas crudas',cookies:'Galletitas doradas',cookiePlate:'Galletitas listas',eggMix:'Huevos y leche',batter:'Mezcla',panRaw:'Mezcla en sartén',panCooked:'Panqueque dorado',panFlipped:'Panqueque de ambos lados',panFilled:'Panqueque con relleno',pancakes:'Panqueques listos',cakeEggs:'Huevos batidos',cakeMix:'Mezcla de torta',cakeTin:'Mezcla en molde',cakeBaked:'Bizcochuelo dorado',cake:'Torta lista'};
+const pizzaSteps=[
+{title:'Prepará la levadura',text:'Poné agua tibia y levadura en un bowl. Agregalos.',items:['water','yeast'],action:'Agregar',before:[],after:['wet']},
+{title:'Disolvé la levadura',text:'Revolvé el agua con levadura hasta mezclarla.',items:[],action:'Mezclar',before:['wet'],after:['wet']},
+{title:'Prepará los secos',text:'En otro bowl, mezclá la harina con la sal.',items:['flour','salt'],action:'Mezclar',before:['wet'],after:['wet','dry']},
+{title:'Uní las mezclas',text:'Seleccioná los dos bowls y mezclá su contenido.',items:['wet','dry'],action:'Mezclar',before:['wet','dry'],after:['raw']},
+{title:'Amasá',text:'Amasá la preparación hasta que quede suave.',items:[],action:'Amasar',before:['raw'],after:['kneaded']},
+{title:'Dejá levar',text:'Dejá levar la masa para que crezca.',items:[],action:'Levar',before:['kneaded'],after:['risen']},
+{title:'Estirá',text:'Estirá la masa sobre una pizzera.',items:[],action:'Estirar',before:['risen'],after:['flat']},
+{title:'Precociná',text:'Horneá parcialmente la base de la pizza.',items:[],action:'Hornear',before:['flat'],after:['base']},
+{title:'Agregá la cobertura',text:'Agregá salsa de tomate y mozzarella sobre la base.',items:['sauce','cheese'],action:'Agregar',before:['base'],after:['topped']},
+{title:'Terminá la pizza',text:'Horneá la pizza hasta que el queso se derrita.',items:[],action:'Hornear',before:['topped'],after:['pizza']}
+];
+const verbs=['Agregar','Mezclar','Amasar','Levar','Estirar','Hornear','Cortar','Servir'];
+const pizzaMilestones={
+  3:{title:'¡Nació la masa!',note:'Al unir la harina con el agua y la levadura, los ingredientes se convierten en una nueva preparación.',from:['wet','dry'],to:'raw'},
+  4:{title:'¡Masa suave y elástica!',note:'El amasado desarrolla una red que ayuda a la masa a estirarse sin romperse.',from:['raw'],to:'kneaded'},
+  5:{title:'¡La masa creció!',note:'La levadura produce burbujas de gas que quedan atrapadas dentro de la masa y hacen que aumente de volumen.',from:['kneaded'],to:'risen',grow:true},
+  7:{title:'¡La base está dorada!',note:'El calor transforma la masa blanda en una base firme para la pizza.',from:['flat'],to:'base'},
+  9:{title:'¡Pizza lista, chef!',note:'El calor derrite la mozzarella. ¡Completaste toda la receta!',from:['topped'],to:'pizza'}
+};
+const recipeStep=(title,text,items,action,before,after)=>({title,text,items,action,before,after});
+const milestone=(title,note,from,to)=>({title,note,from,to});
+const recipes={
+ pizza:{name:'Pizza de mozzarella',short:'Pizza',art:'pizza',pantry:['water','yeast','flour','salt','sauce','cheese','egg','sugar','milk','oil'],steps:pizzaSteps,milestones:pizzaMilestones,verbs},
+ cookies:{name:'Galletitas con chocolate',short:'Galletitas',art:'cookiePlate',pantry:['butter','sugar','egg','flour','chips','powder','milk','salt','oil','yeast'],verbs:['Agregar','Mezclar','Formar','Hornear','Servir','Cortar','Levar','Amasar'],steps:[
+  recipeStep('Prepará la crema','Seleccioná manteca y azúcar. Mezclá hasta que quede cremoso.',['butter','sugar'],'Mezclar',[],['creamMix']),
+  recipeStep('Formá la masa','Agregá huevo, harina y polvo de hornear.',['egg','flour','powder'],'Agregar',['creamMix'],['cookieDough']),
+  recipeStep('Sumá el chocolate','Seleccioná los trocitos de chocolate y mezclalos con la masa.',['chips'],'Mezclar',['cookieDough'],['chipDough']),
+  recipeStep('Dales forma','Formá bolitas y colocalas separadas en una bandeja.',[],'Formar',['chipDough'],['cookieTray']),
+  recipeStep('Al horno','Horneá las galletitas hasta que estén doradas.',[],'Hornear',['cookieTray'],['cookies']),
+  recipeStep('¡A servir!','Dejá enfriar y serví las galletitas en un plato.',[],'Servir',['cookies'],['cookiePlate'])
+ ],milestones:{
+  1:milestone('¡Masa de galletitas!','Al combinar los ingredientes, se forma una masa que podemos moldear.',['creamMix'],'cookieDough'),
+  3:milestone('¡Todas con forma!','Las porciones separadas tienen espacio para expandirse en el horno.',['chipDough'],'cookieTray'),
+  4:milestone('¡Galletitas doradas!','El calor cambia la textura y el color de la masa.',['cookieTray'],'cookies'),
+  5:milestone('¡Galletitas listas!','Cuando se enfrían, quedan listas para compartir.',['cookies'],'cookiePlate')
+ }},
+ pancakes:{name:'Panqueques con dulce de leche',short:'Panqueques',art:'pancakes',pantry:['egg','milk','flour','butter','dulce','sugar','salt','oil','chips','yeast'],verbs:['Agregar','Mezclar','Cocinar','Dar vuelta','Enrollar','Servir','Hornear','Amasar'],steps:[
+  recipeStep('Prepará los líquidos','Seleccioná huevos y leche y mezclalos.',['egg','milk'],'Mezclar',[],['eggMix']),
+  recipeStep('Prepará la mezcla','Agregá harina y mezclá hasta que no queden grumos.',['flour'],'Mezclar',['eggMix'],['batter']),
+  recipeStep('A la sartén','Agregá un poquito de manteca y volcá la mezcla en la sartén.',['butter'],'Agregar',['batter'],['panRaw']),
+  recipeStep('Cocinar','Cociná el panqueque hasta que se afirme.',[],'Cocinar',['panRaw'],['panCooked']),
+  recipeStep('Dalo vuelta','Da vuelta el panqueque para dorar el otro lado.',[],'Dar vuelta',['panCooked'],['panFlipped']),
+  recipeStep('Rellená','Agregá dulce de leche sobre el panqueque.',['dulce'],'Agregar',['panFlipped'],['panFilled']),
+  recipeStep('Enrollá','Enrollá con cuidado para envolver el relleno.',[],'Enrollar',['panFilled'],['pancakes'])
+ ],milestones:{
+  1:milestone('¡Mezcla sin grumos!','La mezcla queda líquida para poder cubrir la sartén.',['eggMix'],'batter'),
+  3:milestone('¡Se cocinó!','El calor transforma la mezcla líquida en un panqueque firme.',['panRaw'],'panCooked'),
+  4:{...milestone('¡Dorado de los dos lados!','Al darle vuelta, el otro lado también se cocina.',['panCooked'],'panFlipped'),flip:true},
+  6:milestone('¡Panqueques listos!','Enrollar el panqueque permite que el dulce quede dentro.',['panFilled'],'pancakes')
+ }},
+ cake:{name:'Torta de vainilla',short:'Torta',art:'cake',pantry:['egg','sugar','flour','milk','butter','powder','vanilla','chips','oil','salt'],verbs:['Agregar','Mezclar','Volcar','Hornear','Cortar','Servir','Levar','Amasar'],steps:[
+  recipeStep('Batí los huevos','Seleccioná huevos y azúcar y batilos.',['egg','sugar'],'Mezclar',[],['cakeEggs']),
+  recipeStep('Sumá los líquidos','Agregá leche, manteca y vainilla.',['milk','butter','vanilla'],'Agregar',['cakeEggs'],['cakeMix']),
+  recipeStep('Incorporá los secos','Seleccioná harina y polvo de hornear. Mezclá suavemente.',['flour','powder'],'Mezclar',['cakeMix'],['batter']),
+  recipeStep('Prepará el molde','Volcá la mezcla en el molde de la torta.',[],'Volcar',['batter'],['cakeTin']),
+  recipeStep('Horneá','Horneá hasta que el bizcochuelo esté firme y dorado.',[],'Hornear',['cakeTin'],['cakeBaked']),
+  recipeStep('Serví la torta','Dejá enfriar y cortá una porción.',[],'Cortar',['cakeBaked'],['cake'])
+ ],milestones:{
+  0:milestone('¡Huevos espumosos!','Al batir incorporamos aire a la mezcla.',['egg','sugar'],'cakeEggs'),
+  3:milestone('¡Lista para el horno!','El molde sostiene la mezcla hasta que se cocine.',['batter'],'cakeTin'),
+  4:{...milestone('¡El bizcochuelo creció!','El polvo de hornear ayuda a formar burbujas y una miga esponjosa.',['cakeTin'],'cakeBaked'),grow:'cakeBaked'},
+  5:milestone('¡Torta lista!','Al dejarla enfriar y cortarla podemos ver su miga esponjosa.',['cakeBaked'],'cake')
+ }}
+};
+let activeRecipe='pizza',steps=pizzaSteps,milestones=pizzaMilestones;
+function progressKey(id=activeRecipe){return 'tito-cocina-'+id+'-v1'}
+function readProgress(id){try{const n=Number(localStorage.getItem(progressKey(id)));return Number.isInteger(n)&&n>=0&&n<=recipes[id].steps.length?n:0}catch{return 0}}
+function checkStep(index, selected, action){
+ const s=steps[index]; if(!s)return {ok:false,message:'La receta ya está lista.'};
+ const extra=selected.filter(x=>!s.items.includes(x)), missing=s.items.filter(x=>!selected.includes(x));
+ if(extra.length)return {ok:false,message:'Todavía no necesitamos '+extra.map(x=>names[x]).join(' y ')+'. Tocá el ingrediente para quitarlo.'};
+ if(missing.length)return {ok:false,message:'¡Falta seleccionar '+missing.map(x=>names[x]).join(' y ')+'!'};
+ if(action!==s.action)return {ok:false,message:'Esa acción todavía no corresponde. Volvé a leer el paso.'};
+ return {ok:true,message:'¡Muy bien! '+s.after.map(x=>names[x]).join(' y ')+'.'};
+}
+let index=0, selected=new Set();
+try{const saved=localStorage.getItem('tito-cocina-active-recipe');if(Object.hasOwn(recipes,saved))activeRecipe=saved}catch{};steps=recipes[activeRecipe].steps;milestones=recipes[activeRecipe].milestones;index=readProgress(activeRecipe);
+const $=id=>document.getElementById(id);
+function sprite(key){
+ const c=document.createElement('canvas');c.width=c.height=24;c.dataset.art=key;c.setAttribute('aria-hidden','true');paint(c,key);return c;
+}
+// Ilustraciones originales con píxeles dibujados en canvas, sin recursos externos.
+function pixelTools(c,size){
+ c.width=c.height=size;const g=c.getContext('2d');g.clearRect(0,0,size,size);
+ const r=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+ // Rasterize ellipses with integer scanlines: every edge stays crisp.
+ const e=(x,y,w,h,color)=>{for(let i=0;i<h;i++){const dy=(i+.5-h/2)/(h/2),span=Math.sqrt(1-dy*dy)*w/2;const left=Math.ceil(w/2-span-.5),right=Math.floor(w/2+span-.5);if(right>=left)r(x+left,y+i,right-left+1,1,color)}};
+ return {r,e};
+}
+function paintChef(c,happy=false){
+ const {r,e}=pixelTools(c,80);
+ const ink='#342421',skin='#eab595',shade='#c98b72',light='#f5cbae',white='#fff5e4',hair='#69381f',mid='#88502d',glint='#a66942',black='#242026',blue='#6191bc';
+ const poly=(points,color)=>{for(let y=Math.min(...points.map(p=>p[1]));y<=Math.max(...points.map(p=>p[1]));y++){const xs=[];for(let i=0;i<points.length;i++){const [x1,y1]=points[i],[x2,y2]=points[(i+1)%points.length];if((y1<=y&&y2>y)||(y2<=y&&y1>y))xs.push(x1+(y-y1)*(x2-x1)/(y2-y1))}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2){const a=Math.ceil(xs[i]),b=Math.ceil(xs[i+1]);if(b>a)r(a,y,b-a,1,color)}}};
+ // The plush toy has long bare legs, soft black shoes and denim blue shorts.
+ e(20,75,40,4,'#b99b7c');
+ e(25,59,14,16,ink);e(41,59,14,16,ink);e(26,60,12,14,skin);e(42,60,12,14,skin);
+ r(28,67,8,2,shade);r(44,67,8,2,shade);
+ e(23,69,17,10,ink);e(40,69,17,10,ink);e(24,70,15,8,black);e(41,70,15,8,black);r(27,71,5,1,'#474047');r(44,71,5,1,'#474047');
+ e(21,53,22,12,ink);e(37,53,22,12,ink);e(22,54,20,10,blue);e(38,54,20,10,blue);r(24,55,32,5,blue);r(25,55,30,2,'#86afd0');r(27,62,10,1,'#416f98');r(43,62,10,1,'#416f98');r(38,57,2,6,'#416f98');
+ // Black sleeves, open plush arms, and the unmistakable horizontal stripes.
+ if(happy){e(6,37,15,16,ink);e(7,38,13,14,skin);e(59,37,15,16,ink);e(60,38,13,14,skin);e(11,45,17,11,ink);e(12,46,15,9,skin);e(52,45,17,11,ink);e(53,46,15,9,skin)}
+ else{e(5,46,24,13,ink);e(6,47,22,11,skin);e(51,45,24,13,ink);e(52,46,22,11,skin);e(8,48,13,7,light);e(59,46,13,7,light)}
+ e(19,42,42,18,ink);r(21,45,38,12,black);e(17,43,14,11,black);e(49,43,14,11,black);
+ for(let y=46;y<=57;y+=4){r(27,y,26,2,white);r(29,y+2,22,1,'#e2d7ca')}
+ // Oversized rounded fabric head and ears, matching the photo.
+ e(10,2,60,43,ink);e(7,25,13,12,ink);e(60,25,13,12,ink);e(8,26,11,10,skin);e(61,26,11,10,skin);r(10,28,2,5,shade);r(68,28,2,5,shade);
+ e(11,3,58,41,shade);e(12,3,56,39,skin);e(15,6,50,32,skin);e(18,17,44,22,light);e(19,20,42,20,skin);r(30,41,20,1,'#d49a7c');
+ // Brown hair follows the broad side-swept felt fringe of the real doll.
+ e(11,2,58,35,hair);e(13,3,54,29,mid);e(16,4,48,24,mid);e(19,6,38,14,glint);
+ poly([[12,25],[23,20],[35,13],[33,20],[43,14],[46,8],[45,17],[55,10],[61,20],[68,29],[68,36],[62,31],[55,23],[50,15],[45,20],[37,23],[38,17],[31,24],[25,27],[12,32]],hair);
+ poly([[13,27],[24,23],[35,16],[33,21],[44,15],[46,11],[45,19],[54,13],[60,23],[67,32],[67,37],[60,32],[54,25],[50,17],[45,22],[37,25],[38,20],[31,26],[24,29],[13,33]],hair);
+ // Skin cutout defines the pointed bangs without hiding the face.
+ poly([[13,29],[25,23],[35,16],[33,22],[42,18],[48,12],[46,21],[54,17],[56,14],[62,24],[67,29],[67,36],[60,40],[51,43],[28,43],[18,39],[13,34]],skin);
+ poly([[14,28],[25,23],[36,16],[32,23],[41,19],[48,12],[46,22],[54,17],[56,14],[62,24],[67,29],[67,32],[62,28],[56,18],[54,19],[45,24],[46,18],[41,22],[31,26],[33,21],[24,26],[14,31]],hair);
+ // Large cream fabric eye circles with smaller black pupils, no cartoon eyebrows.
+ for(const x of [19,47]){e(x,23,14,16,'#c9957e');e(x+1,23,12,15,white);e(x+2,24,10,13,'#e8d9ca');e(x+5,26,5,6,black)}
+ e(19,36,8,7,'#b92f3c');e(53,35,8,7,'#b92f3c');r(21,36,3,1,'#d54c50');r(55,35,3,1,'#d54c50');e(38,32,5,3,'#48302b');
+ if(happy){e(33,37,15,5,'#9b3340');r(36,37,9,1,'#fff2dc');r(38,40,5,1,'#e78c86')}else{r(33,36,2,2,'#b03b43');r(35,38,3,1,'#b03b43');r(38,39,6,1,'#b03b43');r(44,38,3,1,'#b03b43');r(47,36,2,2,'#b03b43')}
+}
+const detailedFood=new Set(['wet','dry','raw','kneaded','risen','flat','base','topped','pizza']);
+function paintFood(c,key,phase=1){
+ const {r,e}=pixelTools(c,48);
+ const ink='#5a382a',cream='#fff0c8',flour='#f8e5bd',gold='#e3a950',toast='#b86b35',red='#bd4433';
+ const shadow=()=>{e(2,39,44,6,'#c2a47b');e(6,39,36,4,'#987450')};
+ const highlight=(x,y,w,h)=>e(x,y,w,h,'#fff4d3');
+ const bowlBack=()=>{
+  shadow();e(3,24,42,13,ink);e(4,25,40,11,'#acc4a5');e(5,25,38,10,'#668e83');e(7,26,34,8,'#395b59');
+ };
+ const bowlFront=()=>{
+  for(let i=0;i<11;i++){const inset=Math.floor(i*.65);r(4+inset,30+i,40-2*inset,1,ink);if(i<10)r(5+inset,30+i,38-2*inset,1,i>6?'#4e7972':'#78a79a')}
+  r(6,30,36,2,'#d5e4b9');r(7,32,34,1,'#b0ccb2');r(10,34,7,2,'#b8d4be');r(11,36,5,1,'#9cc2b0');r(31,36,4,2,'#50786d');
+  r(13,38,20,1,'#b0c4a2');r(14,39,18,1,'#38685e');r(17,40,14,1,'#3e5a4d');
+ };
+ if(key==='wet'||key==='dry'){
+  bowlBack();
+  if(key==='wet'){
+   e(8,27,32,7,'#d1b47b');e(10,28,27,3,'#e9d59a');r(12,28,5,1,cream);r(29,29,4,1,cream);r(20,27,7,1,'#f0e4b8');
+   for(const [x,y] of [[16,27],[23,29],[31,27],[36,30]])e(x,y,3,2,'#95764f');
+  }else{
+   e(8,19,32,14,ink);e(9,20,30,13,flour);e(14,18,21,12,cream);e(14,19,18,8,'#fff8da');
+   for(const [x,y] of [[13,25],[18,23],[29,25],[24,21],[33,28]])r(x,y,2,1,'#d6b98a');
+  }
+  bowlFront();return;
+ }
+ if(['raw','kneaded','risen'].includes(key)){
+  bowlBack();
+  const raw=key==='raw',grown=key==='risen';
+  const w=grown?Math.round(27+14*phase):raw?30:27,h=grown?Math.round(13+15*phase):raw?15:13;
+  const x=Math.floor((48-w)/2),y=31-h;
+  e(x,y,w,h+4,ink);e(x+1,y+1,w-2,h+2,raw?'#cfa06a':'#dab47b');e(x+2,y+1,w-4,Math.max(5,h-1),raw?'#e7c18a':'#f6dda5');
+  e(x+3,y+2,Math.max(5,w-9),Math.max(3,h-5),raw?'#efcc95':'#f9e3af');
+  highlight(x+Math.floor(w/5),y+3,Math.max(5,Math.floor(w*.43)),Math.max(2,Math.floor(h*.17)));
+  if(raw){for(const [dx,dy] of [[6,8],[12,5],[19,9],[23,6],[10,12]]){r(x+dx,y+dy,3,2,'#bb894e');r(x+dx+1,y+dy-1,3,1,cream)}}
+  else if(grown&&phase>.25){
+   for(const [px,py,s] of [[.22,.49,3],[.62,.30,4],[.75,.62,3],[.40,.72,2],[.46,.40,2]]){
+    const bx=x+Math.floor(w*px),by=y+Math.floor(h*py);e(bx,by,s,s,'#d8ad72');r(bx,by,1,1,cream);if(s>2)r(bx+1,by+s-1,1,1,'#bc915c');
+   }
+  }else{r(x+5,y+h-3,5,1,'#d1aa71');r(x+w-8,y+5,3,1,cream)}
+  bowlFront();return;
+ }
+ shadow();e(1,15,46,27,ink);e(2,16,44,24,'#7d918c');e(3,16,42,23,'#c6d1b7');e(4,17,40,21,'#a0afa2');r(12,38,24,1,'#e1e3c6');
+ const pale=key==='flat',finished=key==='pizza',covered=key==='topped'||finished;
+ e(4,11,40,26,ink);e(5,12,38,24,pale?'#d4ac72':toast);e(6,12,36,21,pale?'#f4d9a3':gold);e(8,12,32,19,pale?'#f8e1ae':'#f0c47a');
+ e(8,13,32,18,pale?'#f8e4bc':'#edbd6a');
+ if(!pale){for(const [x,y] of [[8,21],[11,16],[19,13],[32,16],[38,23],[30,32],[14,31],[21,29],[13,13],[34,29],[9,27],[25,33]]){r(x,y,2,1,toast);r(x,y-1,2,1,'#ffda90')}}
+ else{for(const [x,y] of [[10,21],[15,16],[31,17],[33,26],[15,27],[25,29]])r(x,y,2,1,'#d9b778')}
+ if(covered){
+  e(9,15,30,17,'#963c31');e(10,15,28,15,red);
+  if(finished){
+   e(11,16,26,13,'#f6cc61');e(12,16,24,11,'#ffdf83');e(14,17,20,9,'#ffe698');
+   for(const [x,y] of [[15,18],[23,16],[30,20],[19,25],[29,25]]){e(x,y,4,2,'#cf8b40');r(x+1,y,2,1,'#ad6430')}
+   for(const [x,y] of [[14,23],[26,20],[32,24]]){r(x,y,3,1,'#628246');r(x+1,y-1,1,3,'#628246');r(x+1,y,1,1,'#8cab58')}
+   for(const x of [15,25,34]){r(x,7,2,3,'#d9a76d');r(x+1,4,2,3,cream);r(x,2,2,2,'#f2d7a3')}
+  }else{
+   for(const [x,y] of [[13,18],[21,16],[29,18],[17,24],[26,24],[32,23]]){r(x,y,4,3,'#fff1cf');r(x+1,y+3,3,1,'#e7c88d')}
+  }
+ }
+}
+function paint(c,key){
+ if(key==='chef'||key==='chef-happy'){paintChef(c,key==='chef-happy');return;}
+ if(detailedFood.has(key)){paintFood(c,key);return;}
+ if(recipeFood.has(key)){paintRecipeFood(c,key);return;}
+ if(key==='kitchen'){paintKitchen(c);return;}
+ if(key.startsWith('action-')){paintAction(c,key.slice(7));return;}
+ const {r,e}=pixelTools(c,32);
+ const ink='#533829',cream='#fff1ca',red='#c34d3b',gold='#e0ad54',green='#528654',light='#fff9e8';
+ const shadow=()=>e(5,27,22,4,'#c2a477');
+ const bag=(base,side,label)=>{
+  shadow();r(8,3,16,3,ink);r(6,6,20,21,ink);r(7,7,18,19,base);r(7,7,3,18,side);r(22,7,3,18,side);r(9,4,14,2,base);
+  r(10,6,12,1,light);r(9,9,14,13,cream);r(10,10,12,1,light);r(10,20,12,1,side);r(9,24,15,2,side);r(9,26,13,1,base);
+  if(label==='wheat'){r(15,12,1,8,'#a77136');for(let y=13;y<=17;y+=2){r(12,y,3,1,gold);r(16,y+1,3,1,gold)}}
+  if(label==='yeast'){for(const [x,y] of [[12,13],[17,13],[14,16],[18,18],[12,19]])e(x,y,3,3,'#b27a43')}
+  if(label==='sugar'){r(12,14,8,5,'#d09baf');r(13,12,6,3,'#f5dfe5');r(12,14,8,2,light);r(16,16,4,3,'#e5becf')}
+ };
+ switch(key){
+ case 'book':shadow();r(2,6,28,22,ink);r(3,7,26,19,'#b66b49');r(4,5,11,20,cream);r(17,5,11,20,cream);r(15,7,2,18,'#cf9f66');r(5,6,9,2,light);r(18,6,9,2,light);for(let i=11;i<22;i+=3){r(6,i,7,1,'#d4ae7e');r(19,i,7,1,'#d4ae7e')}r(19,10,5,5,red);r(20,11,3,3,gold);r(25,22,2,7,'#9d4d39');break;
+ case 'water':shadow();r(11,2,10,5,ink);r(12,3,8,3,'#5798af');r(10,7,12,4,ink);r(7,11,18,16,ink);r(8,12,16,14,'#a6dbe2');r(9,17,14,8,'#63b4cb');r(20,12,3,13,'#438ea8');r(10,13,3,10,light);r(10,24,11,1,'#c4eced');r(10,17,12,5,'#e4f6e9');e(14,18,4,3,'#459ab5');break;
+ case 'yeast':bag('#cb925b','#a76a42','yeast');break;
+ case 'flour':bag('#e6c89a','#c39a66','wheat');break;
+ case 'salt':shadow();r(9,8,14,19,ink);r(10,9,12,17,'#d7e8e4');r(11,15,9,10,'#fff4db');r(19,10,2,15,'#9db5b3');e(8,4,16,7,ink);e(9,5,14,5,'#a9b8bb');for(const x of [12,16,20])r(x,6,1,1,ink);r(12,11,2,5,light);r(12,17,7,4,'#79b1c1');break;
+ case 'sugar':bag('#e6b7c4','#bb8198','sugar');break;
+ case 'milk':shadow();r(8,7,17,20,ink);r(9,8,15,18,'#fcf5df');r(20,8,4,18,'#abc6c2');r(10,3,10,5,ink);r(11,4,8,4,'#d4e9e8');r(20,5,3,3,'#88a9ad');r(10,13,10,8,'#5498ba');r(11,14,8,2,'#8ac4d6');e(13,16,4,4,cream);r(10,24,10,1,'#ddd5b9');break;
+ case 'oil':shadow();r(12,2,8,5,ink);r(13,3,6,3,'#688a55');r(11,7,10,6,ink);r(8,13,16,14,ink);r(9,14,14,12,'#e1aa43');r(10,8,12,5,'#a7b674');r(20,14,2,11,'#ac7832');r(11,14,2,8,'#fbe5a2');r(11,17,10,6,'#e8efd0');e(14,18,4,4,green);r(15,18,1,2,'#b7d685');break;
+ case 'sauce':shadow();e(7,4,18,7,ink);e(8,5,16,5,'#bfc5b7');r(7,8,18,18,ink);r(8,9,16,16,red);r(9,9,3,15,'#e47a55');r(21,9,3,15,'#9d3d32');r(10,13,11,10,cream);e(12,15,8,6,red);r(15,14,3,2,green);r(13,16,2,1,'#f49560');e(7,24,18,4,ink);r(9,25,14,1,'#c1bda2');r(11,6,10,1,light);break;
+ case 'cheese':shadow();e(4,11,24,16,ink);e(5,12,22,14,'#e5c899');e(5,11,22,10,cream);e(7,11,18,7,light);r(7,20,5,1,'#d2ab77');r(17,22,6,1,'#d2ab77');r(19,19,4,2,'#f5dfa9');r(10,15,4,1,'#f5dfa9');break;
+ case 'egg':shadow();e(8,3,16,25,ink);e(9,4,14,23,'#e4b985');e(10,5,12,19,'#f7d5a6');e(11,6,6,13,'#fff0cb');r(12,8,2,4,light);r(17,23,4,1,'#c68b58');break;
+ case 'butter':shadow();r(4,13,24,13,ink);r(5,14,22,11,'#e3b750');r(5,11,22,9,'#8d693e');r(6,12,20,7,'#f4db82');r(7,12,18,2,light);r(22,14,4,10,'#c2933e');r(7,21,14,2,'#f6d57c');break;
+ case 'chips':shadow();r(5,6,22,21,ink);r(6,7,20,19,'#9b6050');for(let y=8;y<25;y+=6)for(let x=7;x<25;x+=6){r(x,y,5,5,'#5f352d');r(x,y,4,1,'#b77b59');r(x,y,1,4,'#92593e')}break;
+ case 'powder':bag('#a5b7ba','#728a91','yeast');r(11,13,10,7,'#f3f0da');r(14,15,4,3,'#5990a4');break;
+ case 'dulce':shadow();e(6,5,20,7,ink);e(7,6,18,5,'#c2a57a');r(6,10,20,16,ink);r(7,11,18,14,'#9e643c');r(9,15,14,8,cream);e(12,16,8,6,'#bf8447');r(8,11,3,14,'#d89c5b');r(23,11,2,14,'#68402d');break;
+ case 'vanilla':shadow();r(12,3,8,6,ink);r(13,4,6,4,'#c4a97d');r(10,9,12,17,ink);r(11,10,10,15,'#80513c');r(12,13,8,9,cream);r(13,17,6,2,'#b7884b');r(12,10,2,4,'#bb8052');break;
+ }
+}
+const recipeFood=new Set(['creamMix','cookieDough','chipDough','cookieTray','cookies','cookiePlate','eggMix','batter','panRaw','panCooked','panFlipped','panFilled','pancakes','cakeEggs','cakeMix','cakeTin','cakeBaked','cake']);
+function paintRecipeFood(c,key,phase=1){
+ const {r,e}=pixelTools(c,48),ink='#50392c',cream='#fff1cc',gold='#e3ab63',toast='#a36537',choc='#744533';
+ const shadow=()=>{e(3,39,42,5,'#bd9a76');e(8,40,32,2,'#a68361')};
+ const plate=()=>{shadow();e(2,24,44,17,ink);e(3,25,42,15,'#96b4a5');e(6,26,36,12,'#f1e5c3')};
+ const dot=(x,y,col=choc)=>{r(x,y,2,2,col);r(x,y,1,1,'#a87655')};
+ const cookie=(x,y,w,h,baked)=>{e(x,y,w,h,ink);e(x+1,y+1,w-2,h-2,baked?toast:'#dec08a');e(x+2,y+1,w-4,h-4,baked?gold:cream);for(const [dx,dy] of [[.25,.28],[.65,.22],[.43,.64],[.78,.6]])dot(x+Math.floor(w*dx),y+Math.floor(h*dy));};
+ if(['cookieTray','cookies','cookiePlate'].includes(key)){
+  if(key==='cookiePlate'){plate();cookie(6,20,19,15,true);cookie(24,22,19,15,true);cookie(15,13,19,15,true)}
+  else{shadow();r(3,13,42,26,ink);r(4,14,40,24,'#829b96');r(6,16,36,20,'#d3dfc4');for(const [x,y] of [[7,17],[25,17],[7,27],[25,27]])cookie(x,y,15,10,key==='cookies')}
+  return;
+ }
+ if(['creamMix','cookieDough','chipDough','eggMix','batter','cakeEggs','cakeMix'].includes(key)){
+  shadow();e(3,23,42,13,ink);e(4,24,40,12,'#adc3a3');e(7,25,34,9,'#4e7667');
+  if(['cookieDough','chipDough'].includes(key)){e(8,14,32,19,ink);e(9,15,30,17,'#d7ab73');e(10,16,28,14,'#ebce90');if(key==='chipDough')for(const [x,y] of [[14,20],[22,16],[30,22],[20,25],[34,25]])dot(x,y);}
+  else{e(8,25,32,8,'#d7b579');e(10,25,28,6,key==='cakeEggs'?'#f5cc69':'#f6e2ac');r(12,26,9,1,cream);r(26,27,6,1,cream);if(key==='creamMix'){e(14,18,20,12,cream);e(17,18,12,8,'#fff7d4')}if(key==='cakeEggs')for(const [x,y] of [[13,25],[20,27],[29,25],[34,28]])e(x,y,3,2,'#fff2c2')}
+  for(let i=0;i<11;i++){const inset=Math.floor(i*.65);r(4+inset,30+i,40-2*inset,1,ink);if(i<10)r(5+inset,30+i,38-2*inset,1,i>6?'#4e7972':'#78a79a')}
+  r(6,30,36,2,'#d5e4b9');r(10,34,8,2,'#b8d4be');r(14,38,20,1,'#adc4a3');return;
+ }
+ if(['panRaw','panCooked','panFlipped','panFilled'].includes(key)){
+  shadow();r(33,21,14,6,ink);r(35,22,11,4,'#715b4b');e(2,12,37,26,ink);e(3,13,35,24,'#677a75');e(5,15,32,20,'#394e4c');e(7,16,28,17,key==='panRaw'?'#f7e5b3':toast);e(8,16,26,15,key==='panRaw'?'#fff2ce':gold);
+  if(key!=='panRaw')for(const [x,y] of [[12,21],[19,18],[26,22],[16,27],[28,27],[22,25]])e(x,y,key==='panFlipped'?4:3,2,toast);
+  if(key==='panFilled'){e(11,19,21,10,'#9d5a32');e(12,19,18,7,'#cb8b4c');r(15,21,11,1,'#e9af66')}
+  return;
+ }
+ if(key==='pancakes'){
+  plate();for(const [x,y] of [[7,24],[13,17],[21,11]]){r(x,y,22,9,ink);r(x+1,y+1,20,7,gold);r(x+3,y+1,17,2,cream);e(x+17,y,6,9,toast);e(x+18,y+1,4,7,choc);r(x+3,y+6,14,1,toast)}
+  return;
+ }
+ if(key==='cakeTin'||key==='cakeBaked'){
+  shadow();const baked=key==='cakeBaked',h=baked?Math.round(8+12*phase):8,y=28-h;
+  e(4,25,40,14,ink);r(4,26,40,10,ink);r(5,27,38,8,'#8da29a');e(5,y,38,h+11,ink);e(6,y+1,36,h+9,baked?toast:'#e4c997');e(7,y+1,34,h+4,baked?gold:'#f8df9d');e(9,y+2,30,Math.max(4,h-1),baked?'#efc17e':cream);
+  if(baked&&phase>.4)for(const [x,dy] of [[13,5],[24,3],[31,8],[19,10]])r(x,y+dy,2,1,toast);
+  r(5,29,38,2,'#c3cfc1');r(10,34,28,2,'#667d76');return;
+ }
+ if(key==='cake'){
+  plate();e(5,10,35,26,ink);e(6,11,33,24,toast);e(7,11,31,17,'#efc17e');e(9,12,27,13,'#f4d89b');r(9,27,27,4,'#e2a85d');r(10,31,25,2,'#a5663d');
+  // Slice cut out to show the fluffy crumb.
+  r(23,23,16,12,'#f1e5c3');r(23,21,11,4,'#e1b778');r(24,24,13,8,'#ffdfa0');r(25,31,12,2,toast);for(const [x,y] of [[27,25],[31,28],[34,25]])r(x,y,2,1,'#d3a46c');r(26,20,13,2,cream);r(28,22,13,2,gold);return;
+ }
+}
+function paintKitchen(c){
+ c.width=144;c.height=46;const g=c.getContext('2d');
+ const r=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+ const ink='#634b37',wood='#a66e45',light='#eacb98',dark='#7e5339';
+ r(0,0,144,46,'#e1d8b9');
+ for(let y=1;y<46;y+=11){r(0,y,144,1,'#c5b99c');if(y<45)for(let x=(y%2)*7;x<144;x+=16)r(x,y,1,Math.min(10,46-y),'#c5b99c')}
+ r(0,0,144,3,'#8bba98');r(0,3,144,2,'#f0e2bd');
+ // Sunlit window and little herb plant.
+ r(9,7,37,29,ink);r(11,9,33,25,'#fff0c8');r(13,11,29,21,'#a6d9df');r(13,24,29,8,'#87b78b');r(13,28,29,4,'#5a916a');r(33,12,8,8,'#f9dd88');r(34,13,6,6,'#fff0ad');r(26,11,2,21,'#fff0c8');r(13,21,29,2,'#fff0c8');r(6,34,43,3,wood);r(6,34,43,1,light);r(9,37,37,2,dark);
+ r(14,29,7,6,'#a75d42');r(15,30,5,4,'#dd9870');r(17,23,1,7,'#4b8055');r(13,25,5,2,'#72a668');r(18,24,4,2,'#547d44');
+ // Shelved utensils and ceramics.
+ r(52,9,37,3,dark);r(53,9,35,1,light);r(55,12,2,3,ink);r(84,12,2,3,ink);
+ r(55,4,9,5,'#6a947f');r(56,4,7,1,'#e2edc8');r(65,2,7,7,'#bc7953');r(66,2,5,1,'#efbc77');r(76,4,9,5,'#f4e3b9');r(77,5,7,1,'#c9a36c');r(78,7,5,1,'#c9a36c');
+ r(52,17,36,2,'#786c59');for(const x of [57,68,81])r(x,19,1,3,ink);
+ r(55,22,5,10,'#aa875a');r(56,23,3,7,'#d7b17a');r(56,32,3,4,'#80563a');
+ r(65,24,7,7,'#849a94');r(66,25,5,5,'#cbd7c6');r(68,20,1,5,ink);r(68,30,2,6,'#75624a');
+ r(78,23,7,9,'#8c9c97');r(79,24,5,7,'#c7d3c6');r(80,25,1,4,'#718780');r(82,25,1,4,'#718780');r(81,20,1,3,ink);
+ // Charming vintage oven, copper hood and little red kettle.
+ r(99,6,36,3,dark);r(102,9,30,5,'#b78663');r(98,14,38,3,ink);r(99,14,36,1,'#e4be8a');r(102,17,30,2,'#8e6c54');
+ r(95,27,44,19,ink);r(97,29,40,17,'#95a498');r(97,29,40,4,'#cfdbbf');r(100,35,34,11,'#58665e');r(102,36,30,9,'#41564d');r(104,37,26,2,'#708d78');r(107,42,20,1,'#c8a26d');
+ for(const x of [101,111,122,132]){r(x,30,3,2,ink);r(x,30,2,1,'#e7e4c9')}
+ r(104,23,13,4,'#ab5042');r(106,20,9,4,'#d36b51');r(108,19,5,1,ink);r(116,21,4,1,ink);r(119,22,1,3,ink);r(116,25,4,1,ink);r(102,22,3,2,'#bd5b45');
+ r(0,43,144,3,'#b67e52');r(0,43,144,1,'#f1c18b');
+}
+function paintAction(c,key){
+ const {r,e}=pixelTools(c,32);const ink='#49372e',metal='#9bacaa',shine='#eff0d8',wood='#b87a48',gold='#f4dba0',green='#67936b';
+ switch(key){
+ case 'Agregar':e(4,14,24,13,ink);e(5,15,22,10,'#78a99b');e(7,15,18,6,'#456e60');r(7,20,18,2,'#d7e5bc');r(14,3,4,11,ink);r(10,9,12,4,ink);r(15,4,2,9,green);r(11,10,10,2,green);break;
+ case 'Mezclar':e(3,17,26,12,ink);e(4,18,24,9,'#77a69a');e(6,18,20,5,'#e7c78d');for(let i=0;i<11;i++)r(12+i,17-i,3,2,ink);for(let i=0;i<9;i++)r(13+i,16-i,1,1,shine);r(22,4,5,8,wood);r(23,4,2,6,'#e0a76a');break;
+ case 'Amasar':e(4,19,24,10,ink);e(5,20,22,8,gold);r(8,21,8,1,shine);for(const x of [3,19]){r(x+3,3,6,8,ink);r(x+4,4,4,7,'#ffc18b');e(x,9,11,12,ink);e(x+1,10,9,10,'#edab79');r(x+2,11,6,3,'#ffd6a2');for(const dx of [2,5,8]){r(x+dx,16,1,3,'#c77f55')}}break;
+ case 'Levar':r(7,3,18,4,ink);r(7,25,18,4,ink);r(10,7,12,18,ink);r(11,8,10,16,shine);for(let i=0;i<5;i++){r(11+i,9+i,10-2*i,1,'#d29c50');r(15-i,22-i,2+2*i,1,'#d29c50')}r(15,14,2,5,'#d29c50');r(8,4,16,2,wood);r(8,26,16,2,wood);break;
+ case 'Estirar':e(4,19,24,10,'#bb9560');e(5,19,22,7,gold);r(2,10,28,6,ink);r(3,11,26,4,wood);r(7,8,18,10,ink);r(8,9,16,8,'#ce9158');r(9,10,14,2,'#edbd82');r(9,16,14,1,'#a76c42');break;
+ case 'Hornear':r(4,4,24,25,ink);r(5,5,22,23,metal);r(6,6,20,5,shine);for(const x of [8,14,20])e(x,7,3,3,ink);r(7,13,18,12,ink);r(8,14,16,10,'#c77343');r(9,15,14,3,'#f5cf7a');e(10,19,12,4,gold);r(8,12,16,1,shine);break;
+ case 'Cortar':r(3,18,26,9,ink);r(4,19,24,7,'#d3a16a');r(6,20,18,1,'#f3d09a');for(let i=0;i<15;i++)r(5+i,17-i,5,3,ink);for(let i=0;i<10;i++)r(6+i,17-i,4,1,shine);for(let i=10;i<17;i++)r(5+i,17-i,4,3,wood);break;
+ case 'Servir':e(2,10,28,18,ink);e(3,11,26,16,metal);e(6,13,20,12,shine);e(9,14,14,9,gold);e(11,15,10,6,'#bf5840');r(13,16,6,2,gold);break;
+ case 'Formar':r(3,8,26,20,ink);r(4,9,24,18,metal);r(6,11,20,14,shine);for(const [x,y] of [[8,12],[19,12],[8,19],[19,19]]){e(x,y,6,5,ink);e(x+1,y+1,4,3,gold)}break;
+ case 'Cocinar':r(22,17,9,4,ink);r(23,18,7,2,wood);e(2,12,25,15,ink);e(3,13,23,13,metal);e(5,14,19,10,gold);r(10,6,2,4,wood);r(17,4,2,6,wood);break;
+ case 'Dar vuelta':r(22,19,9,3,ink);e(3,15,24,13,ink);e(4,16,22,11,metal);e(7,17,16,7,gold);r(14,4,3,8,green);r(10,4,7,3,green);r(8,6,6,3,green);r(7,9,3,4,green);r(5,9,7,3,green);break;
+ case 'Enrollar':r(4,10,24,13,ink);r(5,11,22,11,gold);r(7,12,17,2,shine);e(21,10,8,13,wood);e(23,12,4,9,'#774834');r(10,19,12,1,wood);break;
+ case 'Volcar':e(3,4,20,10,ink);e(4,5,18,8,metal);e(6,5,15,5,gold);r(17,12,4,3,gold);r(19,15,3,7,gold);r(10,22,20,6,ink);r(11,23,18,4,metal);r(13,23,14,2,gold);break;
+ }
+}
+function ingredientButton(key, cls='ingredient'){
+ const b=document.createElement('button');b.type='button';b.className=cls;b.dataset.pick=key;b.setAttribute('aria-pressed',String(selected.has(key)));b.append(sprite(key),document.createTextNode(names[key]));return b;
+}
+function renderRecipeList(){
+ $('recipe-name').textContent=recipes[activeRecipe].name;
+ const cards=Object.entries(recipes).map(([id,recipe])=>{
+  const b=document.createElement('button');b.type='button';b.dataset.recipe=id;b.setAttribute('aria-pressed',String(id===activeRecipe));
+  const title=document.createElement('strong');title.textContent=recipe.short;
+  const small=document.createElement('small'),progress=id===activeRecipe?index:readProgress(id);
+  small.textContent=progress===recipe.steps.length?'✓ Completa':progress+'/'+recipe.steps.length+' pasos';
+  b.append(sprite(recipe.art),title,small);b.addEventListener('click',()=>selectRecipe(id));return b;
+ });
+ $('recipe-list').replaceChildren(...cards);
+}
+function renderActions(){
+ $('actions').replaceChildren(...recipes[activeRecipe].verbs.map(action=>{
+  const b=document.createElement('button');b.type='button';b.textContent=action;b.append(sprite('action-'+action));b.addEventListener('click',()=>handleAction(action));return b;
+ }));
+}
+function selectRecipe(id){
+ if(!Object.hasOwn(recipes,id)||id===activeRecipe||$('milestone').open)return;
+ setKneading(false);activeRecipe=id;steps=recipes[id].steps;milestones=recipes[id].milestones;index=readProgress(id);selected.clear();
+ try{localStorage.setItem('tito-cocina-active-recipe',id)}catch{}
+ renderActions();render();feedback('Leé la receta, elegí los ingredientes y tocá la acción correcta.');
+}
+function render(){
+ const done=index===steps.length,s=steps[index];$('play').hidden=done;$('finished').hidden=!done;$('step').textContent=done?'Receta completa':s.title;$('count').textContent=done?steps.length+' / '+steps.length:'Paso '+(index+1)+' / '+steps.length;$('bar').style.width=(index/steps.length*100)+'%';document.querySelector('.track').setAttribute('aria-valuenow',index);document.querySelector('.track').setAttribute('aria-valuemax',steps.length);$('instruction').textContent=done?'¡Felicitaciones!':s.text;
+ renderRecipeList();if(done){paint($('finished-art'),recipes[activeRecipe].art);$('finished-title').textContent=milestones[steps.length-1]?.title||'¡Receta lista!';$('finished-count').textContent='¡Excelente, chef! Completaste los '+steps.length+' pasos.';return;}
+ // Solo reconstruimos el tablero al cambiar de etapa; las selecciones se actualizan sin perder el foco.
+ $('pantry').replaceChildren(...recipes[activeRecipe].pantry.map(k=>ingredientButton(k)));
+ $('counter').replaceChildren();
+ if(!s.before.length){const p=document.createElement('span');p.className='empty';p.textContent='Tu mesa está lista. Elegí los ingredientes.';$('counter').append(p);}
+ for(const key of s.before){let el;if(s.items.includes(key)){el=ingredientButton(key,'dish');}else{el=document.createElement('div');el.className='dish';el.append(sprite(key),document.createTextNode(names[key]));}$('counter').append(el);}
+ updateSelection();
+}
+function updateSelection(){
+ document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(selected.has(b.dataset.pick))));
+ $('selection').textContent=selected.size?'Elegiste: '+[...selected].map(k=>names[k]).join(' + '):'Tocá los ingredientes o las preparaciones que necesitás.';
+}
+function feedback(message,bad=false){$('feedback').textContent=message;$('feedback').classList.toggle('error',bad);}
+function save(){try{localStorage.setItem(progressKey(),String(index))}catch{}}
+let soundOn=true,audioContext=null,kneadCount=0,kneading=false,pressTimer;
+try{soundOn=localStorage.getItem('tito-cocina-sound')!=='off'}catch{}
+function updateSound(){const b=$('sound');b.textContent=soundOn?'♫':'×♫';b.setAttribute('aria-pressed',String(soundOn));b.setAttribute('aria-label',soundOn?'Sonido activado':'Sonido silenciado')}
+function sound(kind){
+ if(!soundOn)return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  audioContext??=new Audio();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  const notes={pick:[440],ok:[523,659],error:[262,220],press:[165],milestone:[523,659,784,1047],finish:[523,659,784,1047,784,1047]}[kind]||[440];
+  notes.forEach((hz,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain(),t=audioContext.currentTime+i*.115;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.075,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.105);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+.11)});
+ }catch{}
+}
+let growthTimer;
+function stageCard(keys,label,isAfter=false){
+ const card=document.createElement('div');card.className='art-stage'+(isAfter?' after':'');
+ const title=document.createElement('strong');title.textContent=label;
+ const row=document.createElement('div');row.className='art-row'+(keys.length>1?' duo':'');
+ const canvases=keys.map(key=>sprite(key));row.append(...canvases);
+ const caption=document.createElement('small');caption.textContent=keys.map(key=>names[key]).join(' + ');
+ card.append(title,row,caption);return {card,canvas:canvases[0]};
+}
+function showMilestone(m){
+ const d=$('milestone'),box=$('transform');$('milestone-title').textContent=m.title;$('milestone-note').textContent=m.note;paint($('happy-chef'),'chef-happy');
+ clearTimeout(growthTimer);
+ const before=stageCard(m.from,'Antes'),after=stageCard([m.to],'Después',true);
+ const arrow=document.createElement('span');arrow.className='stage-arrow';arrow.textContent='→';arrow.setAttribute('aria-hidden','true');
+ box.replaceChildren(before.card,arrow,after.card);
+ // Keep the bowl at the same scale; only the dough actually increases in volume.
+ if(m.grow&&window.matchMedia&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const draw=m.grow==='cakeBaked'?phase=>paintRecipeFood(after.canvas,m.to,phase):phase=>paintFood(after.canvas,m.to,phase);let frame=0;draw(0);
+  const grow=()=>{if(!d.open)return;frame++;draw(frame/8);if(frame<8)growthTimer=setTimeout(grow,115)};
+  growthTimer=setTimeout(grow,180);
+ }else if(!m.grow){after.canvas.className=m.flip?'flip':'new'}
+ sound(index===steps.length?'finish':'milestone');
+ if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
+ $('continue').focus();
+}
+function closeMilestone(){clearTimeout(growthTimer);const d=$('milestone');if(typeof d.close==='function')d.close();else d.removeAttribute('open')}
+function finishStep(result){
+ const m=milestones[index];index++;selected.clear();save();render();feedback(result.message);if(m)showMilestone(m);else sound('ok');
+}
+function setKneading(active){
+ kneading=active;kneadCount=0;clearTimeout(pressTimer);$('knead').classList.remove('pressed');$('knead').hidden=!active;$('knead-meter').textContent='0 / 5';
+ $('pantry').querySelectorAll('button').forEach(b=>b.disabled=active);
+ $('actions').querySelectorAll('button').forEach(b=>b.disabled=active);
+ if(active)$('knead-press').focus();
+}
+function handleAction(action){
+ if(kneading||$('milestone').open)return;
+ const result=checkStep(index,[...selected],action);
+ if(!result.ok){feedback(result.message,true);sound('error');return;}
+ if(action==='Amasar'){setKneading(true);feedback('Presioná la masa 5 veces.');return;}
+ finishStep(result);
+}
+function pressDough(){
+ if(!kneading)return;
+ kneadCount++;$('knead-meter').textContent='●'.repeat(kneadCount)+'○'.repeat(5-kneadCount)+' '+kneadCount+' / 5';sound('press');
+ const panel=$('knead');panel.classList.add('pressed');clearTimeout(pressTimer);pressTimer=setTimeout(()=>panel.classList.remove('pressed'),140);
+ if(kneadCount===5){const result=checkStep(index,[...selected],'Amasar');setKneading(false);if(result.ok)finishStep(result);}
+}
+function reset(){setKneading(false);closeMilestone();index=0;selected.clear();save();render();feedback('Leé la receta, elegí los ingredientes y tocá la acción correcta.')}
+document.querySelectorAll('canvas[data-art]').forEach(c=>paint(c,c.dataset.art));
+for(const action of verbs){const b=document.createElement('button');b.type='button';b.textContent=action;b.append(sprite('action-'+action));b.addEventListener('click',()=>handleAction(action));$('actions').append(b);}
+for(const id of ['pantry','counter'])$(id).addEventListener('click',e=>{if(kneading||$('milestone').open)return;const b=e.target.closest('[data-pick]');if(!b)return;const k=b.dataset.pick;selected.has(k)?selected.delete(k):selected.add(k);updateSelection();sound('pick');});
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('tito-cocina-sound',soundOn?'on':'off')}catch{}updateSound();if(soundOn)sound('ok')});
+$('knead-press').addEventListener('click',pressDough);$('knead-cancel').addEventListener('click',()=>{setKneading(false);feedback('Elegí una acción para continuar.')});
+$('continue').addEventListener('click',closeMilestone);
+$('reset').addEventListener('click',()=>{if(index===0||confirm('¿Querés empezar esta receta de nuevo?'))reset()});$('again').addEventListener('click',reset);
+updateSound();
+render();
+</script></body></html>
